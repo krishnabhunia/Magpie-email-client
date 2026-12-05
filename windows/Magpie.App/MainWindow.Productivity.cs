@@ -6,6 +6,7 @@ using Magpie.App.Services;
 using Magpie.App.ViewModels;
 using Magpie.App.Views;
 using Magpie.Core.Ai;
+using Magpie.Core.Mail;
 using Magpie.Core.Models;
 using Magpie.Core.Settings;
 
@@ -42,6 +43,16 @@ public partial class MainWindow
                 ? (saved.InboxOnly ? "Local inbox view: " : "Saved local search: ") + saved.Query
                 : item.AccountId is { } account ? engine.AccountById(account)?.Email + " · " + item.Path : "Open " + item.Label;
             Add("Go to " + item.Label, detail ?? "", "", "navigate folder inbox view " + item.Path, () => _vm.OpenWorkspaceView(item));
+        }
+        // Designs RG2 / RG5: recipient groups.
+        Add(RecipientGroups.SamePeopleWords, "A blank email to the To, Cc and Bcc of the open email you sent.", "Ctrl+Shift+N", "group recipients again same people",
+            _vm.SamePeople, () => _vm.CanSamePeople, "Open an email you sent first.");
+        Add("Manage email groups", "Contacts › Groups: rename, edit, pin or delete recipient groups.", "", "group recipients pinned recent", _vm.ShowGroups);
+        foreach (var g in RecipientGroups.Pinned(GroupActions.Settings).Concat(RecipientGroups.Recent(GroupActions.Settings)))
+        {
+            var group = g;
+            Add("New email to group: " + RecipientGroups.DisplayName(group), RecipientGroups.Summary(group) + (group.Pinned ? " · pinned" : " · recent"), "",
+                "group recipients same people " + group.To + " " + group.Cc, () => GroupActions.NewEmail(group), CanCompose, "Add an account first.");
         }
         Add("Search mail", "Search headers and downloaded bodies on this PC.", "Ctrl+F", "find filter", () =>
         { _vm.IsCalendarView = false; SearchBox.Focus(); SearchBox.SelectAll(); });

@@ -7,6 +7,16 @@
     "### Fixed"    a bug or error fixed                                          -> x.y.z
     then run: python common/scripts/release_prep.py apply --date YYYY-MM-DD   (it works the number out) -->
 
+## 24.0.0 (5 Dec 2026)
+<!-- closes: #168 -->
+### New
+- **Email the same people again in one click.** When you send an email to two or more people, Magpie remembers them as a group (the last 20, on this computer only). A new email to a group opens with the same To, Cc and Bcc and the same From, the subject and the text empty, your signature in place and the cursor in Subject.
+- **Five places to start from, in the main window.** The **▾** next to **New message** lists your pinned groups and the recent ones; one click on a group starts the email. An email you sent has a **Same people** button on the reading pane's toolbar and **New email to same people** (Ctrl+Shift+N) in the right-click menu. **Contacts → Groups** shows every group as a card with **New email**. Ctrl+K finds **New email to group: …**. And the bar that says an email is being sent has **Email them again**. Started from an email, the new one is from the account that email went from; a reply still in Drafts does not count as sent.
+- **Pin and name the groups you use often.** **Save recipients as group…** (right-click an email you sent, or **Pin and name…** on a recent group) keeps a group under a name such as "Q3 review team" until you delete it. Contacts → Groups can rename, change the people, unpin and delete. Recent groups drop off by themselves after the newest 20.
+- **Magpie asks when you change the people.** If you add, remove or move someone (To ↔ Cc ↔ Bcc) in an email started from a group, Send asks once whether to update the group, save the new people as another group, or not save. It lists who was added, removed or moved, and the email is sent whatever you choose. **Don't ask again for this group** stops the question for a pinned group. The same question comes when you close the window and keep the email as a draft.
+- **A switch.** Settings → General → Writing emails → **Remember who I email together** turns the recent groups off; pinned groups stay.
+- **On the Mac:** the **▾** next to **New message** (groups, and **Manage groups** to pin, rename, unpin or delete), **Message → New Email to Same People** (⌥⌘N) and **Save Recipients as Group…**, **Email them again** on the sending bar, and the question at Send. The Mac has no Contacts page or Same people toolbar button yet.
+
 ## 23.0.0 (4 Dec 2026)
 <!-- closes: #167 -->
 ### New

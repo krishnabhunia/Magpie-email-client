@@ -124,6 +124,7 @@ internal static partial class Program
             CheckPersonList(vm, engine, inbox);
             CheckAutoDeletedTrash(vm, engine, inbox);
             CheckEmailWindow(vm, engine, inbox);
+            CheckRecipientGroups(vm, engine);
             owner.Close();
             Console.WriteLine("PRODUCTIVITY_SMOKE_PASSED assertions=" + _assertions);
             return 0;

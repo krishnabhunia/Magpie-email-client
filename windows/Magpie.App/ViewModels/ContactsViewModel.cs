@@ -120,6 +120,7 @@ public partial class ContactsViewModel : ObservableObject
 
     private void BuildList(string? keepKey)
     {
+        BuildEmailGroups();   // design RG2: recipient groups sit above the list on the Groups tab
         var shown = Search.Trim().Length == 0 ? _entries : ContactSuggest.Entries(_saved, _people, Search);   // what Refresh read; no query per keystroke
         Items.Clear();
         switch (Tab)

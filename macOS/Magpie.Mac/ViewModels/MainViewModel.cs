@@ -301,10 +301,11 @@ public sealed partial class MainViewModel : ObservableObject
     // ───────────────────────── Sending… Undo ─────────────────────────
 
     /// <summary>A message was queued with an undo wait (Settings: Undo send seconds).</summary>
-    public void ShowUndo(long outboxId, int seconds, string subject)
+    public void ShowUndo(long outboxId, int seconds, string subject, Magpie.Core.Settings.RecipientGroup? people = null)
     {
         if (seconds <= 0) return;
-        var t = new ToastItem { OutboxId = outboxId, Subject = Shorten(subject, 40), Until = DateTimeOffset.Now.AddSeconds(seconds) };
+        if (people != null && RecipientGroups.Count(people) < 2) people = null;   // "them" needs two or more people
+        var t = new ToastItem { OutboxId = outboxId, Subject = Shorten(subject, 40), Until = DateTimeOffset.Now.AddSeconds(seconds), People = people };
         t.Refresh(DateTimeOffset.Now);
         Toasts.Add(t);
         _toastTimer.Start();
@@ -348,6 +349,27 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand] private void DismissToast(ToastItem? toast) { if (toast != null) Toasts.Remove(toast); }
+
+    // ───────────────────────── Email the same people again (designs RG1–RG5) ─────────────────────────
+
+    /// <summary>"Email them again" on the Sending bar: a new email to the same To / Cc / Bcc, subject and text empty.</summary>
+    [RelayCommand] private void ToastAgain(ToastItem? toast) { if (toast?.People is { } people) MacGroups.NewEmailTo(people); }
+
+    /// <summary>Message → New Email to Same People (⌥⌘N): the people of your latest email in the open conversation.</summary>
+    public void SamePeople()
+    {
+        if (Reader.LatestMine is not { } sent) { ShowNote("Open an email you sent to use “New email to same people”."); return; }
+        MacGroups.SamePeople(sent);
+    }
+
+    /// <summary>Message → Save Recipients as Group…</summary>
+    public async Task SaveRecipientsAsGroupAsync()
+    {
+        if (Reader.LatestMine is not { } sent) { ShowNote("Open an email you sent to save its recipients as a group."); return; }
+        var people = RecipientGroups.FromMessage(sent);
+        if (RecipientGroups.Count(people) < 2) { ShowNote("A group needs two or more people."); return; }
+        if (await MacGroups.SaveAsAsync(people) is { } saved) ShowNote($"Saved the group “{saved.Name}”. It is under ▾ next to New message.");
+    }
 
     private void RemoveToast(long outboxId)
     {

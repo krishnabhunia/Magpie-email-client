@@ -63,6 +63,7 @@ public static class ReaderActions
             case "unread": r.MarkUnreadCommand.Execute(null); break;
             case "replyall": r.ReplyAllCommand.Execute(null); break;
             case "forward": r.ForwardCommand.Execute(null); break;
+            case "samepeople": if (r.LatestMine is { } sent) GroupActions.SamePeople(sent); break;   // design RG2
             case "window": if (!host.OwnWindow && r.CurrentThreadRow is { } row) ThreadWindow.Open(host.Main, row); break;
         }
     }

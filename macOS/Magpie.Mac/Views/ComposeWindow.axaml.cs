@@ -45,6 +45,31 @@ public partial class ComposeWindow : Window
 
     public static void OpenDraft(Draft d) => Show(d);
 
+    /// <summary>
+    /// Design RG3: a new message to the people of a recipient group — To / Cc / Bcc filled, subject and text empty, the
+    /// account's signature kept, the cursor in Subject.
+    /// </summary>
+    public static void OpenForGroup(Magpie.Core.Settings.RecipientGroup group)
+    {
+        var e = AppServices.Engine;
+        if (e.Accounts.Count == 0) { AddAccountWindow.Open(null); return; }
+        try
+        {
+            var d = RecipientGroups.NewDraft(group, e.Accounts);
+            d.Html = "<p><br></p>" + Composer.SignatureHtml(e.AccountById(d.AccountId), reply: false);
+            var w = new ComposeWindow(d);
+            w._vm.SetGroup(group);
+            w.Opened += (_, _) => w.SubjectBox.Focus();
+            w.Show();
+            w.Activate();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("open compose for a group", ex);
+            _ = Dialogs.Error("New message", Connector.Friendly(ex));
+        }
+    }
+
     /// <summary>mailto:a@b.com?subject=…&amp;body=…&amp;cc=…</summary>
     public static void OpenMailto(string mailto, string? accountId = null)
     {

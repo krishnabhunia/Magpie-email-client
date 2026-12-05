@@ -30,6 +30,7 @@ public sealed class ToolbarButtonVm
         ["unread"] = ("Mark unread", "unread", "U", "Mark as unread"),
         ["replyall"] = ("Reply all", "replyall", "A", "Reply to everyone"),
         ["forward"] = ("Forward", "forward", "F", "Forward"),
+        ["samepeople"] = (Magpie.Core.Mail.RecipientGroups.SamePeopleButton, "samepeople", "", Magpie.Core.Mail.RecipientGroups.SamePeopleTip + " (Ctrl+Shift+N)"),
         // Row hover actions only (design H3)
         ["read"] = ("Read / unread", "unread", "", "Mark as read or unread"),
         ["spam"] = ("Spam", "spam", "", "Move to Spam"),

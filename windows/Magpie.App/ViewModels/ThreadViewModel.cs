@@ -192,6 +192,7 @@ public partial class ThreadViewModel : ObservableObject
             CanUnsubscribe = rows.Any(r => r.ListUnsubscribe.Length > 0);
             var folders = _e.Folders(AccountId).ToDictionary(f => f.Id);
             IsDraftFolder = folders.TryGetValue(latest.FolderId, out var lf) && lf.Role == FolderRole.Drafts;
+            _draftFolders = folders.Values.Where(f => f.Role == FolderRole.Drafts).Select(f => f.Id).ToHashSet();
             RefreshAiVisibility();
 
             // 1. Render from what is on this PC: the text and the pictures inside each email (design RL1).
@@ -606,6 +607,10 @@ public partial class ThreadViewModel : ObservableObject
         _e.RemindMe(AccountId, ThreadKey, Subject, when, always: !onlyIfNoReply);
 
     public bool LatestIsMine => Messages.Count > 0 && IsMine(Messages[^1]);
+    /// <summary>Design RG2: the newest email in the conversation that you sent (its To / Cc / Bcc are "the same people").</summary>
+    public MessageRow? LatestMine => RecipientGroups.LatestSent(Messages, IsMine, _draftFolders);
+    /// <summary>The Drafts folders of the open conversation's account (a draft of yours is not an email you sent).</summary>
+    private HashSet<long> _draftFolders = new();
 
     public void ToggleTag(string tag)
     {

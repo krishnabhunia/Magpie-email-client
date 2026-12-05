@@ -305,6 +305,9 @@ public partial class UndoToast : ObservableObject
     /// <summary>The Edit button's words ("Edit rule" for a delete-from run).</summary>
     public string EditText { get; init; } = "Edit";
     public bool HasEdit => EditAction != null && !Done;
+    /// <summary>Design RG1: "Email them again" on the bar of a message just sent — a new email to the same people.</summary>
+    public Action? AgainAction { get; init; }
+    public bool HasAgain => AgainAction != null;
     public bool HasButtons => !Done;
     /// <summary>"Send now" only for a message in its undo window — not for one scheduled for later (that has its own button in Scheduled).</summary>
     public bool CanSendNow => !Done && _showCountdown && OutboxId > 0;
@@ -1379,10 +1382,13 @@ public partial class MainViewModel : ObservableObject
     private const int MaxToasts = 3;
     private System.Windows.Threading.DispatcherTimer? _toastTimer;
 
-    public void ShowUndo(long outboxId, int seconds, string subject)
+    public void ShowUndo(long outboxId, int seconds, string subject, Core.Settings.RecipientGroup? people = null)
     {
         if (seconds <= 0) return;
-        AddToast(new UndoToast(outboxId, $"Sending \"{Shorten(subject, 44)}\"", DateTimeOffset.Now.AddSeconds(seconds), showCountdown: true));
+        AddToast(new UndoToast(outboxId, $"Sending \"{Shorten(subject, 44)}\"", DateTimeOffset.Now.AddSeconds(seconds), showCountdown: true)
+        {
+            AgainAction = people == null ? null : () => GroupActions.NewEmailTo(people),
+        });
     }
 
     public void ShowScheduled(long outboxId, DateTimeOffset when, string subject)

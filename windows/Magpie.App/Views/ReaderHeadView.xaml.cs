@@ -33,9 +33,20 @@ public partial class ReaderHeadView : UserControl
     public void Attach(IReaderHost host)
     {
         _host = host;
-        ToolbarItems.ItemsSource = host.OwnWindow
-            ? new ListCollectionView(host.Main.ToolbarButtons) { Filter = b => b is ToolbarButtonVm { Id: not "window" } }
-            : host.Main.ToolbarButtons;
+        // Design RG5 (place 2): "Same people" shows only while the open conversation has an email you sent.
+        var showSame = host.Reader.LatestMine != null;
+        var view = new ListCollectionView(host.Main.ToolbarButtons)
+        {
+            Filter = b => b is ToolbarButtonVm t && (!host.OwnWindow || t.Id != "window") && (t.Id != "samepeople" || showSame),
+        };
+        ToolbarItems.ItemsSource = view;
+        host.Reader.Messages.CollectionChanged += (_, _) =>
+        {
+            var now = host.Reader.LatestMine != null;
+            if (now == showSame) return;   // refresh only when the button comes or goes: a refresh takes the keyboard focus off the toolbar
+            showSame = now;
+            view.Refresh();
+        };
     }
 
     /// <summary>How many buttons the toolbar shows now (the smoke test reads this).</summary>

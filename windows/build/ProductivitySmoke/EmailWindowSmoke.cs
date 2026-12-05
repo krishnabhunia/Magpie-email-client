@@ -27,9 +27,12 @@ internal static partial class Program
         Assert(head != null && ReferenceEquals(head.DataContext, vm.Reader), "The reading pane's head is the shared view, bound to the reader");
         Assert(head!.FindName("SubjectText") is TextBlock && head.FindName("DeleteChip") is FrameworkElement && head.FindName("ToolbarItems") is ItemsControl,
             "The shared head has the subject, the delete-date chip and the toolbar");
-        Assert(vm.ToolbarButtons.Count == Appearance.DefaultVisible && vm.ToolbarButtons.Any(b => b.Id == "window" && b.Name == EmailWindow.ButtonName),
-            "The toolbar has New window among its buttons by default");
-        Assert(head.ToolbarCount == vm.ToolbarButtons.Count, "The reading pane shows every toolbar button");
+        // Design RG5: "Same people" is on by default too, and shows only while the open conversation has an email you sent.
+        Assert(vm.ToolbarButtons.Count == Appearance.DefaultVisible + 1 && vm.ToolbarButtons.Any(b => b.Id == "window" && b.Name == EmailWindow.ButtonName)
+            && vm.ToolbarButtons.Any(b => b.Id == "samepeople"),
+            "The toolbar has New window and Same people among its buttons by default");
+        Assert(head.ToolbarCount == vm.ToolbarButtons.Count(b => b.Id != "samepeople" || vm.Reader.LatestMine != null),
+            "The reading pane shows every toolbar button (Same people only for an email you sent)");
         Assert(window.FindName("ThreadList") is ListBox list && list.ItemTemplate.LoadContent() is FrameworkElement row
             && LogicalTreeHelper.FindLogicalNode(row, "RowAvatar") is Grid,
             "The mail row names its avatar, so a double-click on it is told apart from one on the email");
@@ -50,7 +53,8 @@ internal static partial class Program
                 "The window has a reader of its own; the reading pane keeps showing what it showed");
             Assert(w.Head.FindName("SubjectText") is TextBlock { Text: "Invoice", IsVisible: true } && w.Head.ActualHeight > 0,
                 "The window's head shows the email's subject");
-            Assert(w.Head.ToolbarCount == vm.ToolbarButtons.Count - 1, "The window's toolbar has every button but New window");
+            Assert(w.Head.ToolbarCount == vm.ToolbarButtons.Count(b => b.Id != "window" && (b.Id != "samepeople" || w.ReaderModel.LatestMine != null)),
+                "The window's toolbar has every button but New window (Same people only for an email you sent)");
             var buttons = Descendants(w.Head).OfType<Button>().Where(b => b.Tag is ToolbarButtonVm).ToList();
             Assert(buttons.Count == w.Head.ToolbarCount && buttons.All(b => b.IsVisible && b.ActualWidth > 0 && ((ToolbarButtonVm)b.Tag).Id != "window"),
                 $"The window's toolbar buttons are laid out ({buttons.Count} of {w.Head.ToolbarCount})");

@@ -60,6 +60,32 @@ public partial class ComposeWindow : Window
 
     public static void OpenDraft(Draft d) => Show(d, null);
 
+    /// <summary>
+    /// Design RG3: a new email to a recipient group — the same To / Cc / Bcc and From, subject and text empty, the
+    /// account's signature kept, the cursor in Subject.
+    /// </summary>
+    public static void OpenForGroup(Magpie.Core.Settings.RecipientGroup group)
+    {
+        if (AppServices.Updates?.IsProfileFrozen == true) return;
+        var e = AppServices.Engine;
+        if (e.Accounts.Count == 0) { AddAccountWindow.ShowAdd(Application.Current.MainWindow); return; }
+        try
+        {
+            var d = RecipientGroups.NewDraft(group, e.Accounts);
+            d.Html = "<p><br></p>" + Composer.SignatureHtml(e.AccountById(d.AccountId), reply: false);
+            StartFresh(d);
+            var w = new ComposeWindow(d, null);
+            w._vm.SetGroup(group);
+            w.Show();
+            w.Activate();
+        }
+        catch (Exception ex)
+        {
+            Log.Error("open compose for a group", ex);
+            Ui.Error("New message", Connector.Friendly(ex));
+        }
+    }
+
     /// <summary>Open a draft assistant without generating or sending anything.</summary>
     public static void OpenAiDraft()
     {
@@ -376,7 +402,9 @@ public partial class ComposeWindow : Window
                     await ApplyEditorTypographyAsync();
                     // Loading the initial HTML isn't an edit, but anything typed in To/Subject meanwhile is.
                     if (_vm.StartsUnsaved || _typedBeforeReady) _vm.MarkEdited(); else _vm.Dirty = false;
-                    if (!string.IsNullOrWhiteSpace(_vm.To)) Editor.Focus(); else ToBox.Focus();
+                    // Design RG3: a message to a group has its people already; typing starts at the subject.
+                    if (_vm.HasGroup && string.IsNullOrWhiteSpace(_vm.Subject)) SubjectBox.Focus();
+                    else if (!string.IsNullOrWhiteSpace(_vm.To)) Editor.Focus(); else ToBox.Focus();
                     await _vm.CaptureDraftRevisionAsync();
                     await _vm.ReplyEditorReadyAsync();
                     break;
@@ -874,6 +902,7 @@ public partial class ComposeWindow : Window
             if (answer == MessageBoxResult.Cancel) return false;
             if (answer == MessageBoxResult.No) return await _vm.DiscardAsync();
             // Keep: server Drafts, or this PC when offline — only "no account" can stop it.
+            _vm.AskAboutGroupChangesNow();   // design RG4: the same question as at Send
             return await _vm.KeepAsDraftAsync(closing: true);
         }
         finally { _asking = false; }

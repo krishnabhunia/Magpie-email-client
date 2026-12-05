@@ -40,6 +40,7 @@ public static class Icons
         ["reply"] = new("Reply", "M10 9L5 13l5 4 M5 13h9a5 5 0 0 1 5 5", "#0F6E7E", "#CCFBF1", "#99F6E4", "#134E4A"),
         ["replyall"] = new("Reply all", "M12 9l-4 4 4 4 M7 9l-4 4 4 4 M8 13h7a5 5 0 0 1 5 5", "#0F6E7E", "#CCFBF1", "#99F6E4", "#134E4A"),
         ["forward"] = new("Forward", "M14 9l5 4-5 4 M19 13h-9a5 5 0 0 0-5 5", "#0369A1", "#E0F2FE", "#BAE6FD", "#0C4A6E"),
+        ["samepeople"] = new("Same people", "M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3 19c0-3 2.7-4.5 6-4.5s6 1.5 6 4.5 M18 8v6 M15 11h6", "#0369A1", "#E0F2FE", "#BAE6FD", "#0C4A6E"),
         ["unread"] = new("Mark unread", "M4 6h16v12H4z M4 7l8 6 8-6 M19 4h.01", "#1D4ED8", "#DBEAFE", "#BFDBFE", "#1E3A8A"),
         ["summarise"] = new("Summarise", "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z", "#6D28D9", "#EDE9FE", "#DDD6FE", "#4C1D95"),
         ["update"] = new("Updates", "M12 4v11 M7 10l5 5 5-5 M5 20h14", "#15803D", "#DCFCE7", "#BBF7D0", "#14532D"),

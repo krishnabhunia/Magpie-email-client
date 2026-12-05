@@ -513,7 +513,7 @@ public partial class MainWindow : Window, IReaderHost
         menu.Items.Add(IconItem(EmailWindow.OpenWords, "window", () => OpenInWindow(), AppServices.Engine.Config.OpenInWindowOnDoubleClick ? EmailWindow.OpenKey : null));
         menu.Items.Add(new Separator());
         var ids = a.MenuFollowsToolbar ? a.Toolbar.Where(b => b.Visible).Select(b => b.Id).ToList() : Core.Settings.Appearance.ToolbarIds.Take(Core.Settings.Appearance.DefaultVisible).ToList();
-        foreach (var id in ids.Where(id => id is not ("replyall" or "forward" or "window")))
+        foreach (var id in ids.Where(id => id is not ("replyall" or "forward" or "window" or "samepeople")))
             menu.Items.Add(ActionItem(ToolbarButtonVm.For(id, a.ButtonStyle), ThreadList));
         // Design DX1: the same delete choices as Delete ▾.
         menu.Items.Add(IconItem("Delete forever…", "delete", DeleteForever, "Shift+Del"));
@@ -528,7 +528,27 @@ public partial class MainWindow : Window, IReaderHost
         menu.Items.Add(IconItem("Reply", "reply", () => r.ReplyCommand.Execute(null), "R"));
         menu.Items.Add(IconItem("Reply all", "replyall", () => r.ReplyAllCommand.Execute(null), "A"));
         menu.Items.Add(IconItem("Forward", "forward", () => r.ForwardCommand.Execute(null), "F"));
+        // Designs RG2 / RG5 (place 3): an email you sent — write to the same people again, or keep them as a group.
+        if (_vm.CanSamePeople)
+        {
+            menu.Items.Add(new Separator());
+            menu.Items.Add(IconItem(RecipientGroups.SamePeopleWords, "samepeople", _vm.SamePeople, "Ctrl+Shift+N"));
+            menu.Items.Add(Item(RecipientGroups.SaveWords, () => _vm.SaveRecipientsAsGroup(this)));
+        }
     }
+
+    // ───────────────────────── recipient groups (designs RG1–RG5) ─────────────────────────
+
+    /// <summary>The ▾ beside New message: the groups menu, under the button.</summary>
+    private void OnNewMessageMore(object sender, RoutedEventArgs e)
+    {
+        GroupsMenu.PlacementTarget = NewMessageButton;
+        GroupsMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+        GroupsMenu.IsOpen = true;
+    }
+
+    private void OnGroupsMenuOpened(object sender, RoutedEventArgs e) =>
+        GroupActions.FillMenu(GroupsMenu, () => _vm.ComposeCommand.Execute(null), _vm.ShowGroups);
 
     public void AttachUpdates(UpdateService updates) => UpdateHost.DataContext = updates;
 
@@ -577,6 +597,8 @@ public partial class MainWindow : Window, IReaderHost
         { _vm.SelectBy(SelectFilter.All); e.Handled = true; return; }
         if (e.Key == Key.Space && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift && ThreadList.IsKeyboardFocusWithin && _vm.Selected is { } picked)
         { _vm.ToggleCheck(picked, shift); e.Handled = true; return; }
+        // Design RG2: Ctrl+Shift+N = a new email to the people of the open email you sent.
+        if (ctrl && shift && e.Key == Key.N) { _vm.SamePeople(); e.Handled = true; return; }
         if (ctrl && e.Key == Key.N) { _vm.ComposeCommand.Execute(null); e.Handled = true; return; }
         if (ctrl && e.Key == Key.F) { SearchBox.Focus(); SearchBox.SelectAll(); e.Handled = true; return; }
         if (e.Key == Key.F5) { _vm.SyncAllCommand.Execute(null); e.Handled = true; return; }

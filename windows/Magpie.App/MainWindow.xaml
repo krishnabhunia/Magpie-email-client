@@ -30,6 +30,14 @@
             </Style.Triggers>
         </Style>
         <Style x:Key="WideOnly.Text" TargetType="TextBlock" BasedOn="{StaticResource WideOnly}" />
+        <!-- Design RG5 (place 1): the ▾ beside New message; the icon rail has no room for it (right-click the icon there) -->
+        <Style x:Key="WideOnly.Primary" TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding DataContext.SidebarRail, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
         <Style x:Key="WideOnly.Toggle" TargetType="ToggleButton" BasedOn="{StaticResource Toggle.SectionHeader}">
             <Style.Triggers>
                 <DataTrigger Binding="{Binding DataContext.SidebarRail, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
@@ -228,12 +236,26 @@
             <!-- ─── Sidebar (design H1: drag its edge; narrower than 200 px becomes the icon rail) ─── -->
             <Border Grid.Column="0" Background="{DynamicResource Brush.Sidebar.Background}" ClipToBounds="True">
                 <DockPanel>
-                    <Button DockPanel.Dock="Top" Style="{StaticResource Button.Primary}" Margin="12,14,12,10" Command="{Binding ComposeCommand}" ToolTip="New message (Ctrl+N)" Padding="8,7">
-                        <StackPanel Orientation="Horizontal">
-                            <svc:IconChip Icon="compose" Size="16" Plain="True" Stroke="{DynamicResource Brush.Text.OnAccent}" />
-                            <TextBlock Text="New message" VerticalAlignment="Center" Margin="8,0,0,0" Style="{StaticResource WideOnly.Text}" />
-                        </StackPanel>
-                    </Button>
+                    <!-- New message, and ▾ = a new email to a recipient group (designs RG2, RG5) -->
+                    <Grid DockPanel.Dock="Top" Margin="12,14,12,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="NewMessageButton" Style="{StaticResource Button.Primary}" Command="{Binding ComposeCommand}" ToolTip="New message (Ctrl+N). Right-click: email a group again" Padding="8,7">
+                            <Button.ContextMenu>
+                                <ContextMenu x:Name="GroupsMenu" Opened="OnGroupsMenuOpened" />
+                            </Button.ContextMenu>
+                            <StackPanel Orientation="Horizontal">
+                                <svc:IconChip Icon="compose" Size="16" Plain="True" Stroke="{DynamicResource Brush.Text.OnAccent}" />
+                                <TextBlock Text="New message" VerticalAlignment="Center" Margin="8,0,0,0" Style="{StaticResource WideOnly.Text}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="NewMessageMore" Grid.Column="1" Style="{StaticResource WideOnly.Primary}" Margin="2,0,0,0" Padding="0" Width="30" Click="OnNewMessageMore"
+                                ToolTip="New email to a group you wrote to before" AutomationProperties.Name="New email to a group">
+                            <TextBlock Text="▾" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Button>
+                    </Grid>
 
                     <StackPanel DockPanel.Dock="Bottom" Margin="12,6,12,12">
                         <Border Style="{StaticResource Divider}" Margin="0,0,0,8" />
@@ -946,6 +968,10 @@
                                             <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="{Binding EditText}" Foreground="#9FE3EC" MinHeight="24" Padding="8,2"
                                                     Command="{Binding DataContext.EditToastCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                                                     Visibility="{Binding HasEdit, Converter={StaticResource BoolToVis}}" />
+                                            <!-- Email them again (design RG1): a new email to the same people -->
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="Email them again" Foreground="#9FE3EC" MinHeight="24" Padding="8,2"
+                                                    Command="{Binding DataContext.ToastAgainCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding HasAgain, Converter={StaticResource BoolToVis}}" ToolTip="New email to the same To, Cc and Bcc" />
                                             <!-- Send now (design SN1): skip the rest of the wait -->
                                             <Button DockPanel.Dock="Right" Style="{StaticResource Button.SendNow}" Content="Send now" Margin="6,0"
                                                     Command="{Binding DataContext.SendNowCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"

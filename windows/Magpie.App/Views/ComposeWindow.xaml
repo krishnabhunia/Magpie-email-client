@@ -112,6 +112,12 @@
 
                     <TextBlock Grid.Row="0" Text="From" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
                     <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,0,6">
+                        <!-- Design RG3: this message was started from a recipient group -->
+                        <Border x:Name="GroupChip" HorizontalAlignment="Left" CornerRadius="9" Padding="9,2" Margin="0,0,0,6"
+                                Background="{DynamicResource Brush.Accent.Tint}" BorderBrush="{DynamicResource Brush.Accent.Border}" BorderThickness="1"
+                                ToolTip="{Binding GroupTip}" Visibility="{Binding HasGroup, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="{Binding GroupChip}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent.Text}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                        </Border>
                         <ComboBox svc:Typography.Role="composeAddress" ItemsSource="{Binding Accounts}" SelectedItem="{Binding From, Mode=TwoWay}" DisplayMemberPath="Label" AutomationProperties.Name="Sender account" />
                         <DockPanel Margin="0,5,0,0" Visibility="{Binding HasSenderAliases, Converter={StaticResource BoolToVis}}">
                             <TextBlock Text="Send as" VerticalAlignment="Center" Margin="0,0,8,0" />
@@ -169,7 +175,7 @@
                     </DockPanel>
 
                     <TextBlock Grid.Row="4" Text="Subject" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
-                    <TextBox Grid.Row="4" Grid.Column="1" svc:Typography.Role="composeSubject" Style="{StaticResource TextBox.Field}" Text="{Binding Subject, UpdateSourceTrigger=PropertyChanged}" FontWeight="Medium" AutomationProperties.Name="Email subject" />
+                    <TextBox x:Name="SubjectBox" Grid.Row="4" Grid.Column="1" svc:Typography.Role="composeSubject" Style="{StaticResource TextBox.Field}" Text="{Binding Subject, UpdateSourceTrigger=PropertyChanged}" FontWeight="Medium" AutomationProperties.Name="Email subject" />
 
                     <!-- Contact suggestions -->
                     <Popup x:Name="SuggestPopup" Placement="Bottom" StaysOpen="False" AllowsTransparency="True">

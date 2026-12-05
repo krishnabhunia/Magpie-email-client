@@ -174,6 +174,10 @@ public static class MacMenus
             Item("Reply All", () => Main?.Reader.ReplyAllCommand.Execute(null), Key.R, KeyModifiers.Meta | KeyModifiers.Shift),
             Item("Forward", () => Main?.Reader.ForwardCommand.Execute(null), Key.F, KeyModifiers.Meta | KeyModifiers.Shift),
             Sep(),
+            // Designs RG2 / RG5. ⌥⌘N: ⇧⌘N (the Windows key) is Get New Mail here.
+            Item("New Email to Same People", () => { ShowMain(); Main?.SamePeople(); }, Key.N, KeyModifiers.Meta | KeyModifiers.Alt),
+            Item("Save Recipients as Group…", () => { ShowMain(); _ = Main?.SaveRecipientsAsGroupAsync(); }),
+            Sep(),
             Item("Archive", () => { if (!Typing()) Main?.Reader.ArchiveCommand.Execute(null); }, Key.A, KeyModifiers.Meta | KeyModifiers.Control),
             // ⌘⌫ (as Finder's Move to Trash), so ⌫ alone still deletes text in the search and address fields.
             Item("Delete", () => { if (!Typing()) Main?.Reader.DeleteCommand.Execute(null); }, Key.Back),

@@ -25,15 +25,20 @@ public static class Dialogs
 
     /// <summary>Shows <paramref name="buttons"/> and returns the one clicked ("" when closed). The default button
     /// (Return) is the last one unless <paramref name="defaultButton"/> says otherwise.</summary>
-    public static async Task<string> Ask(string title, string text, IReadOnlyList<string> buttons, Window? owner = null, int? defaultButton = null)
+    public static async Task<string> Ask(string title, string text, IReadOnlyList<string> buttons, Window? owner = null, int? defaultButton = null) =>
+        (await AskWithCheck(title, text, buttons, null, owner, defaultButton)).Button;
+
+    /// <summary><see cref="Ask"/> with a tick box under the text (<paramref name="checkText"/>; null = none).</summary>
+    public static async Task<(string Button, bool Checked)> AskWithCheck(string title, string text, IReadOnlyList<string> buttons, string? checkText, Window? owner = null, int? defaultButton = null)
     {
         var def = defaultButton ?? buttons.Count - 1;
+        var check = new CheckBox { Content = checkText, IsVisible = !string.IsNullOrEmpty(checkText) };
         owner ??= ActiveWindow();
         var result = "";
         var dialog = new Window
         {
             Title = title,
-            Width = 420,
+            Width = buttons.Sum(b => b.Length) > 44 ? 520 : 420,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
             CanMinimize = false,
@@ -58,6 +63,7 @@ public static class Dialogs
             {
                 new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, FontSize = 15, TextWrapping = TextWrapping.Wrap },
                 new SelectableTextBlock { Text = text, TextWrapping = TextWrapping.Wrap, MaxHeight = 360 },
+                check,
                 new Border { Height = 6 },
                 row,
             },
@@ -70,7 +76,7 @@ public static class Dialogs
             dialog.Show();
             await done.Task;
         }
-        return result;
+        return (result, check.IsChecked == true);
     }
 
     /// <summary>Asks for one line of text; null when cancelled.</summary>

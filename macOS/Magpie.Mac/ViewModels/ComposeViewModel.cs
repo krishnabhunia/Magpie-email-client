@@ -266,6 +266,7 @@ public sealed partial class ComposeViewModel : ObservableObject
             if (string.IsNullOrWhiteSpace(Subject) && !await Dialogs.Confirm("No subject", "Send this message without a subject?", "Send")) return;
             var d = await BuildDraftAsync(validate: true);
             if (d == null) return;
+            await AskAboutGroupChangesAsync(d.To, d.Cc, d.Bcc);
             var undo = E.Config.UndoSendSeconds;
             var sendAt = when ?? DateTimeOffset.Now.AddSeconds(undo);
             var id = E.QueueSend(d, sendAt, null);
@@ -274,7 +275,7 @@ public sealed partial class ComposeViewModel : ObservableObject
             if (d.LocalDraftId is { } localId) { E.DeleteLocalDraft(localId); d.LocalDraftId = null; }
             Dirty = false;
             if (when != null) AppServices.Main?.ShowScheduled(id, sendAt, Subject);
-            else AppServices.Main?.ShowUndo(id, undo, Subject);
+            else AppServices.Main?.ShowUndo(id, undo, Subject, MacGroups.PeopleOf(d));
             OpenNextPart();   // design SM3: the next part of a split archive, in its own email
             CloseRequested?.Invoke();
         }
@@ -347,9 +348,16 @@ public sealed partial class ComposeViewModel : ObservableObject
         var answer = await Dialogs.Ask("Keep this message?", "You haven't sent this message.", new[] { "Cancel", "Discard", "Keep as draft" });
         return answer switch
         {
-            "Keep as draft" => await SaveDraftAsync(),
+            "Keep as draft" => await KeepWithGroupAsync(),
             "Discard" => DiscardAndClose(),
             _ => false,
         };
+    }
+
+    /// <summary>Keep as draft on closing: the changed-recipients question (RG4) first, then the draft is saved.</summary>
+    private async Task<bool> KeepWithGroupAsync()
+    {
+        await AskAboutGroupChangesAsync(To, Cc, Bcc);
+        return await SaveDraftAsync();
     }
 }

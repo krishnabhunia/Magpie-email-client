@@ -309,6 +309,15 @@
                                         </StackPanel>
                                     </CheckBox>
                                 </Border>
+                                <!-- Design RG1 A: recipients of sent emails kept as recent groups -->
+                                <Border x:Name="RowRecentGroups" Style="{StaticResource FeatureRow}">
+                                    <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding KeepRecentGroups, Mode=TwoWay}">
+                                        <StackPanel>
+                                            <TextBlock Text="Remember who I email together" FontWeight="Medium" FontSize="13.5" />
+                                            <TextBlock Text="An email to two or more people keeps its To, Cc and Bcc as a recent group (the last 20), for New message ▾ and Contacts › Groups. Only the people are kept, on this PC. Groups you pinned always stay." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
                                 <Border Style="{StaticResource FeatureRow}">
                                     <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding ComposeAlwaysReadReceipt, Mode=TwoWay}">
                                         <StackPanel>

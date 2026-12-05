@@ -147,6 +147,7 @@ public sealed partial class ReaderViewModel : ObservableObject
             IsRead = rows.All(r => r.IsSeen);
             var folders = E.Folders(AccountId).ToDictionary(f => f.Id);
             IsDraft = folders.TryGetValue(latest.FolderId, out var lf) && lf.Role == FolderRole.Drafts;
+            _draftFolders = folders.Values.Where(f => f.Role == FolderRole.Drafts).Select(f => f.Id).ToHashSet();
             var scope = _actionFolders(AccountId);
             DeletesForever = E.Store.GetThreadCopies(AccountId, ThreadKey)
                 .Any(m => scope.Contains(m.FolderId) && folders.TryGetValue(m.FolderId, out var f) && f.Role is FolderRole.Trash or FolderRole.Junk);
@@ -270,6 +271,11 @@ public sealed partial class ReaderViewModel : ObservableObject
         || (E.Config.RemoteImages == RemoteImages.Ask && rows.All(r => IsMine(r) || E.Config.TrustedImageSenders.Contains(r.FromAddress, StringComparer.OrdinalIgnoreCase)));
 
     private static bool IsMine(MessageRow r) => E.MyAddresses.Contains(r.FromAddress.ToLowerInvariant());
+
+    /// <summary>Your latest email in the open conversation (designs RG2 / RG5: "New email to same people"); null when none.</summary>
+    public MessageRow? LatestMine => RecipientGroups.LatestSent(Messages, IsMine, _draftFolders);
+    /// <summary>The Drafts folders of the open conversation's account (a draft of yours is not an email you sent).</summary>
+    private HashSet<long> _draftFolders = new();
 
     // ───────────────────────── actions ─────────────────────────
 

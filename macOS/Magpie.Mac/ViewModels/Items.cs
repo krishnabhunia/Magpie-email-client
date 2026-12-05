@@ -104,6 +104,9 @@ public sealed partial class ToastItem : ObservableObject
     public DateTimeOffset Until { get; init; }
     public string Subject { get; init; } = "";
     public bool CanUndo { get; init; } = true;
+    /// <summary>Design RG1: the people of the message being sent, for "Email them again"; null when there is one person only.</summary>
+    public Magpie.Core.Settings.RecipientGroup? People { get; init; }
+    public bool HasAgain => People != null;
     [ObservableProperty] private string _text = "";
 
     public void Refresh(DateTimeOffset now)

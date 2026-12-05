@@ -47,7 +47,47 @@
                                 Click="OnSignInAgain" Visibility="{Binding ProblemNeedsSignIn, Converter={StaticResource BoolToVis}}" />
                     </StackPanel>
                 </Border>
-                <ListBox Grid.Row="4" Style="{StaticResource ListBox.Flat}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected, Mode=TwoWay}"
+                <DockPanel Grid.Row="4">
+                <!-- Recipient groups (designs RG2, RG5 place 4): people you emailed together; one click writes to them again -->
+                <Border x:Name="EmailGroupsPanel" DockPanel.Dock="Top" Margin="14,4,14,8" Visibility="{Binding ShowEmailGroups, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Email groups" Style="{StaticResource Text.SectionCaps}" Margin="0,4,0,6" />
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding NoEmailGroupsText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                   Visibility="{Binding NoEmailGroups, Converter={StaticResource BoolToVis}}" />
+                        <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ItemsControl x:Name="EmailGroupList" ItemsSource="{Binding EmailGroups}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type vm:EmailGroupItem}">
+                                        <Border Style="{StaticResource Card}" Padding="10,8" Margin="0,0,0,6" ToolTip="{Binding Tip}">
+                                            <StackPanel>
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="New email" MinHeight="26" Padding="10,1" Tag="{Binding}"
+                                                            Click="OnGroupNewEmail" AutomationProperties.Name="{Binding NewEmailName}" ToolTip="A blank email to these people, with your signature" />
+                                                    <Border DockPanel.Dock="Right" CornerRadius="8" Padding="6,0" Margin="6,0,8,0" VerticalAlignment="Center" Background="{DynamicResource Brush.Badge.Local.Background}">
+                                                        <TextBlock Text="{Binding Badge}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Local.Text}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                                <TextBlock Text="{Binding Detail}" FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                    <Button Style="{StaticResource Button.Link}" Content="Pin and name…" FontSize="12" Padding="0,2" MinHeight="20" Margin="0,0,12,0" Tag="{Binding}" Click="OnGroupPin"
+                                                            Visibility="{Binding IsRecent, Converter={StaticResource BoolToVis}}" />
+                                                    <Button Style="{StaticResource Button.Link}" Content="Edit" FontSize="12" Padding="0,2" MinHeight="20" Margin="0,0,12,0" Tag="{Binding}" Click="OnGroupEdit"
+                                                            Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}" ToolTip="Rename the group or change its people" />
+                                                    <Button Style="{StaticResource Button.Link}" Content="Unpin" FontSize="12" Padding="0,2" MinHeight="20" Margin="0,0,12,0" Tag="{Binding}" Click="OnGroupUnpin"
+                                                            Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}" ToolTip="Back to a recent group without a name" />
+                                                    <Button Style="{StaticResource Button.Link}" Content="Delete" FontSize="12" Padding="0,2" MinHeight="20" Tag="{Binding}" Click="OnGroupDelete" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+                <ListBox Style="{StaticResource ListBox.Flat}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected, Mode=TwoWay}"
                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          AutomationProperties.Name="Contacts">
                     <ListBox.ItemTemplate>
@@ -72,6 +112,7 @@
                         </DataTemplate>
                     </ListBox.ItemTemplate>
                 </ListBox>
+                </DockPanel>
             </Grid>
         </Border>
 

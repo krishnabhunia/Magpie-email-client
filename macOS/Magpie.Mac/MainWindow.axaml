@@ -38,8 +38,12 @@
           <ProgressBar Height="3" MinHeight="3" Margin="10,2,10,0" Minimum="0" Maximum="1"
                        Value="{Binding Updates.Progress, FallbackValue=0}" IsVisible="{Binding Updates.ShowProgress, FallbackValue=False}" />
         </StackPanel>
-        <Button Grid.Column="5" Classes="tool" Content="New message" Command="{Binding ComposeCommand}" Margin="0,0,6,0"
-                ToolTip.Tip="New message (⌘N)" VerticalAlignment="Center" />
+        <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+          <Button Classes="tool" Content="New message" Command="{Binding ComposeCommand}" ToolTip.Tip="New message (⌘N)" VerticalAlignment="Center" />
+          <!-- Designs RG2 / RG5: pinned and recent recipient groups; one click starts a new email to those people -->
+          <Button Name="NewMessageMore" Classes="tool" Content="▾" Padding="6,0" Margin="2,0,0,0" VerticalAlignment="Stretch"
+                  ToolTip.Tip="New email to a group of people you emailed before" AutomationProperties.Name="New email to a group" />
+        </StackPanel>
         <Button Grid.Column="6" Classes="tool" Content="Get mail" Command="{Binding SyncCommand}" Margin="0,0,6,0"
                 ToolTip.Tip="Check every account for new mail (⇧⌘N)" VerticalAlignment="Center" />
         <Button Grid.Column="7" Classes="tool" Content="Settings" Command="{Binding OpenSettingsCommand}"
@@ -135,6 +139,10 @@
                             Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).UndoCommand}" CommandParameter="{Binding}" />
                     <Button Classes="link" Content="Send now" IsVisible="{Binding CanUndo}"
                             Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SendNowCommand}" CommandParameter="{Binding}" />
+                    <!-- Design RG1: a new email to the same people, subject and text empty -->
+                    <Button Classes="link" Content="Email them again" IsVisible="{Binding HasAgain}"
+                            ToolTip.Tip="New email to the same To, Cc and Bcc, with subject and text empty"
+                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).ToastAgainCommand}" CommandParameter="{Binding}" />
                     <Button Classes="link" Content="✕" IsVisible="{Binding !CanUndo}"
                             Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).DismissToastCommand}" CommandParameter="{Binding}" />
                   </StackPanel>

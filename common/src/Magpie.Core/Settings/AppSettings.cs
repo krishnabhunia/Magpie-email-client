@@ -223,13 +223,13 @@ public sealed class ToolbarButton
 public sealed class Appearance
 {
     /// <summary>Every button the toolbar can show, in default order; the first <see cref="DefaultVisible"/> are on.</summary>
-    public static readonly string[] ToolbarIds = { "archive", "delete", "snooze", "setaside", "remind", "tag", "pin", "move", "window", "unread", "replyall", "forward" };
+    public static readonly string[] ToolbarIds = { "archive", "delete", "snooze", "setaside", "remind", "tag", "pin", "move", "window", "unread", "replyall", "forward", "samepeople" };
     public const int DefaultVisible = 9;
     /// <summary>
     /// Buttons that show at once when a newer version adds them to a toolbar saved before (design OW1: New window).
     /// Every other added button waits, hidden, in More until it is switched on.
     /// </summary>
-    public static readonly string[] ShownWhenAdded = { "window" };
+    public static readonly string[] ShownWhenAdded = { "window", "samepeople" };
     /// <summary>Reorderable rich-text entries in Compose → More. The destructive plain-text switch stays fixed at the top.</summary>
     public static readonly string[] ComposeMoreIds =
     {
@@ -268,7 +268,7 @@ public sealed class Appearance
     public bool SplashAccounts { get; set; } = true;
 
     public static List<ToolbarButton> DefaultToolbar() =>
-        ToolbarIds.Select((id, i) => new ToolbarButton { Id = id, Visible = i < DefaultVisible }).ToList();
+        ToolbarIds.Select((id, i) => new ToolbarButton { Id = id, Visible = i < DefaultVisible || id == "samepeople" }).ToList();
 
     /// <summary>Drops unknown or repeated ids and appends buttons added in newer versions (hidden, except <see cref="ShownWhenAdded"/>).</summary>
     public void Normalise()
@@ -544,6 +544,8 @@ public sealed class AppSettings
     public EmailWindowPlacement EmailWindow { get; set; } = new();
     /// <summary>Design CW1: Settings → General → Writing emails.</summary>
     public ComposeDefaults Compose { get; set; } = new();
+    /// <summary>Designs RG1–RG5: recipients of sent emails kept as groups ("Email the same people again").</summary>
+    public RecipientGroupSettings RecipientGroups { get; set; } = new();
     /// <summary>Design SM5: Settings → Right-click menu ("Send with Magpie" in File Explorer / Finder).</summary>
     public Magpie.Core.SendWith.SendWithSettings SendWithMagpie { get; set; } = new();
     public SidebarState Sidebar { get; set; } = new();
@@ -639,6 +641,7 @@ public sealed class SettingsStore
         (s.ComposeWindow ??= new()).Normalise();
         (s.EmailWindow ??= new()).Normalise();
         (s.Compose ??= new()).Normalise();
+        (s.RecipientGroups ??= new()).Normalise();
         (s.SendWithMagpie ??= new()).Normalise();
         s.Sidebar ??= new();
         s.Sidebar.Normalise();

@@ -11,7 +11,13 @@
         Icon="avares://Magpie/Assets/magpie.png"
         Background="{DynamicResource Magpie.Pane}">
   <Grid RowDefinitions="Auto,Auto,*,Auto">
-    <Grid Grid.Row="0" ColumnDefinitions="70,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="16,12,16,6">
+    <StackPanel Grid.Row="0">
+    <!-- Design RG3: this message was started from a recipient group. -->
+    <Border Name="GroupChip" IsVisible="{Binding HasGroup}" HorizontalAlignment="Left" Margin="86,10,16,0" Padding="8,2" CornerRadius="9"
+            BorderBrush="{DynamicResource Magpie.Line}" BorderThickness="1" ToolTip.Tip="{Binding GroupTip}">
+      <TextBlock Text="{Binding GroupChip}" Classes="muted" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="520" />
+    </Border>
+    <Grid ColumnDefinitions="70,*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" Margin="16,12,16,6">
       <TextBlock Grid.Row="0" Text="From" Classes="muted" VerticalAlignment="Center" IsVisible="{Binding ShowFrom}" />
       <ComboBox Grid.Row="0" Grid.Column="1" Name="FromAccountPicker" ItemsSource="{Binding Accounts}" SelectedItem="{Binding From}" HorizontalAlignment="Stretch"
                 Margin="0,0,0,6" IsVisible="{Binding ShowFrom}">
@@ -46,8 +52,9 @@
                        Margin="0,0,0,6" IsVisible="{Binding ShowCcBcc}" />
 
       <TextBlock Grid.Row="5" Text="Subject" Classes="muted" VerticalAlignment="Center" />
-      <TextBox Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Subject}" />
+      <TextBox Name="SubjectBox" Grid.Row="5" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Subject}" />
     </Grid>
+    </StackPanel>
 
     <ItemsControl Grid.Row="1" ItemsSource="{Binding Attachments}" Margin="86,0,16,6" IsVisible="{Binding HasAttachments}">
       <ItemsControl.ItemsPanel>

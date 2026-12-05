@@ -38,6 +38,16 @@ public partial class ContactsView : UserControl
 
     private void OnEdit(Magpie.Core.Models.SavedContact c) => ContactEditWindow.Edit(Window.GetWindow(this), c);
 
+    // ───────────────────────── recipient groups (design RG2) ─────────────────────────
+
+    private static Magpie.Core.Settings.RecipientGroup? GroupOf(object sender) => (sender as FrameworkElement)?.Tag is EmailGroupItem item ? item.Group : null;
+
+    private void OnGroupNewEmail(object sender, RoutedEventArgs e) { if (GroupOf(sender) is { } g) GroupActions.NewEmail(g); }
+    private void OnGroupPin(object sender, RoutedEventArgs e) { if (GroupOf(sender) is { } g) GroupActions.SaveAs(Window.GetWindow(this), g, "Pin and name the group"); }
+    private void OnGroupEdit(object sender, RoutedEventArgs e) { if (GroupOf(sender) is { } g) GroupActions.Edit(Window.GetWindow(this), g); }
+    private void OnGroupUnpin(object sender, RoutedEventArgs e) { if (GroupOf(sender) is { } g) GroupActions.Unpin(g); }
+    private void OnGroupDelete(object sender, RoutedEventArgs e) { if (GroupOf(sender) is { } g) GroupActions.Delete(Window.GetWindow(this), g); }
+
     private void OnSignInAgain(object sender, RoutedEventArgs e)
     {
         if (_vm == null || AppServices.Engine.AccountById(_vm.ProblemAccountId) is not { } account) return;

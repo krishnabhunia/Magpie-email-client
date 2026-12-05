@@ -73,6 +73,8 @@ public partial class SettingsViewModel
         c.EmptyTrashAfterDays = EmptyTrashAfterDays;
         c.UndoSendSeconds = UndoSendSeconds;
         c.Compose = ComposeDefaultsToSave();
+        // Design RG1: groups come and go as emails are sent — never a settings change; only the switch is.
+        c.RecipientGroups = new RecipientGroupSettings { KeepRecent = KeepRecentGroups };
         c.SendWithMagpie = SendWithToSave();
         c.SyncIntervalMinutes = SyncIntervalMinutes;
         c.CloseToTray = CloseToTray;

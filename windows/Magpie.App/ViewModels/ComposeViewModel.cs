@@ -664,6 +664,8 @@ public partial class ComposeViewModel : ObservableObject
                 if (encoded.Bytes > suggestedLimit && !Ui.Confirm("Large message",
                         $"The complete message is {(encoded.AtLeast ? "at least " : "")}{HtmlRenderer.FormatSize(encoded.Bytes)} after email encoding, including the body, inline pictures and forwarded attachments. This exceeds the {HtmlRenderer.FormatSize(suggestedLimit)} guidance for this account. The server's actual limit may differ. Send anyway?")) return;
                 if (!SendSnapshotIsCurrent(sendVersion, sendingAccount)) return;
+                // Design RG4 C: the recipients differ from the group this message was started from — ask once, then send.
+                AskAboutGroupChanges(d.To, d.Cc, d.Bcc);
                 undo = _e.Config.UndoSendSeconds;
                 sendAt = when ?? DateTimeOffset.Now.AddSeconds(undo);
                 id = _e.QueueSend(d, sendAt, remindIfNoReply, archiveAfterSend);
@@ -678,7 +680,7 @@ public partial class ComposeViewModel : ObservableObject
             if (main?.DataContext is MainViewModel vm)
             {
                 if (when != null) vm.ShowScheduled(id, sendAt, Subject);
-                else vm.ShowUndo(id, undo, Subject);
+                else vm.ShowUndo(id, undo, Subject, PeopleOf(d));   // design RG1: "Email them again"
             }
             OpenNextPart();   // design SM3: the next part of a split archive, in its own email
             CloseRequested?.Invoke();
