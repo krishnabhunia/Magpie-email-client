@@ -9,7 +9,7 @@ public partial class SettingsWindow : Window
     private static SettingsWindow? _open;
     public SettingsViewModel ViewModel { get; }
 
-    /// <summary>Opens Settings (or brings it forward) at a tab: "Accounts", "Updates" or "About".</summary>
+    /// <summary>Opens Settings (or brings it forward) at a tab: "Accounts", "Right-click", "Groups & saving", "Updates" or "About".</summary>
     public static void Open(string tab = "Accounts")
     {
         var w = _open;
@@ -46,6 +46,7 @@ public partial class SettingsWindow : Window
         "Updates" => UpdatesTab,
         "About" => AboutTab,
         "Right-click" => SendWithTab,
+        "Groups & saving" => GroupsSavingTab,
         _ => AccountsTab,
     };
 

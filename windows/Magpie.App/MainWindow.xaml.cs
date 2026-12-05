@@ -227,6 +227,12 @@ public partial class MainWindow : Window, IReaderHost
         if (sender is not FrameworkElement { Tag: string id } anchor) return;
         var items = _vm.CheckedItems;
         if (items.Count == 0) return;
+        if (id == "save")   // design SE1: with a ▾ the button opens the same choices as Save ▾
+        {
+            if (EmailSaveActions.HasMenu) ShowMenu(anchor, EmailSaveActions.Menu(this, _vm, () => EmailSaveActions.Of(_vm.CheckedItems)));
+            else SaveEmail(ask: false);
+            return;
+        }
         _ = RunOnItemsAsync(items, id, anchor);
     }
 
@@ -504,6 +510,7 @@ public partial class MainWindow : Window, IReaderHost
             menu.Items.Add(IconItem("Move to…", "move", () => _ = RunOnItemsAsync(items, "move", ThreadList)));
             var anyUnread = items.Any(i => i.IsUnread);
             menu.Items.Add(Item(anyUnread ? "Mark read" : "Mark unread", () => _ = _vm.RunOnAsync(items, anyUnread ? "markread" : "unread")));
+            menu.Items.Add(SaveLine());   // design SE1
             menu.Items.Add(new Separator());
             menu.Items.Add(IconItem("Delete forever", "delete", () => _ = _vm.RunOnAsync(items, "deleteforever")));
             return;
@@ -513,8 +520,9 @@ public partial class MainWindow : Window, IReaderHost
         menu.Items.Add(IconItem(EmailWindow.OpenWords, "window", () => OpenInWindow(), AppServices.Engine.Config.OpenInWindowOnDoubleClick ? EmailWindow.OpenKey : null));
         menu.Items.Add(new Separator());
         var ids = a.MenuFollowsToolbar ? a.Toolbar.Where(b => b.Visible).Select(b => b.Id).ToList() : Core.Settings.Appearance.ToolbarIds.Take(Core.Settings.Appearance.DefaultVisible).ToList();
-        foreach (var id in ids.Where(id => id is not ("replyall" or "forward" or "window" or "samepeople")))
+        foreach (var id in ids.Where(id => id is not ("replyall" or "forward" or "window" or "samepeople" or "save")))
             menu.Items.Add(ActionItem(ToolbarButtonVm.For(id, a.ButtonStyle), ThreadList));
+        menu.Items.Add(SaveLine());   // design SE1: always in the menu, wherever the toolbar has the button
         // Design DX1: the same delete choices as Delete ▾.
         menu.Items.Add(IconItem("Delete forever…", "delete", DeleteForever, "Shift+Del"));
         var from = new MenuItem { Header = "Delete emails from…", Icon = new IconChip { Icon = "clock", Size = 18 } };
@@ -532,9 +540,62 @@ public partial class MainWindow : Window, IReaderHost
         if (_vm.CanSamePeople)
         {
             menu.Items.Add(new Separator());
-            menu.Items.Add(IconItem(RecipientGroups.SamePeopleWords, "samepeople", _vm.SamePeople, "Ctrl+Shift+N"));
-            menu.Items.Add(Item(RecipientGroups.SaveWords, () => _vm.SaveRecipientsAsGroup(this)));
+            var people = _vm.SamePeopleCount;
+            menu.Items.Add(IconItem(RecipientGroups.SamePeopleWordsFor(people), "samepeople", _vm.SamePeople, "Ctrl+Shift+N"));
+            menu.Items.Add(IconItem(RecipientGroups.SaveWordsFor(people), RecipientGroups.SaveIcon(GroupActions.Settings), () => _vm.SaveRecipientsAsGroup(this)));   // design RG6
         }
+    }
+
+    // ───────────────────────── save emails (designs SE1–SE2) ─────────────────────────
+
+    /// <summary>What Save acts on from the list: the ticked conversations, else the one picked.</summary>
+    private List<List<MessageRow>> EmailsToSave() =>
+        _vm.SelectedCount > 0 ? EmailSaveActions.Of(_vm.CheckedItems)
+        : _vm.Selected is { LocalDraftId: null, IsPersonRow: true } person ? EmailSaveActions.Of(new[] { person })
+        : EmailSaveActions.Of(_vm.Reader);
+
+    private MenuItem SaveLine() => EmailSaveActions.MenuLine(this, _vm, EmailsToSave, many: _vm.SelectedCount > 1);
+
+    private bool CanSaveEmail => _vm.IsMailView && (_vm.SelectedCount > 0 || _vm.Reader.HasThread);
+
+    /// <summary>Ctrl+S: as the Save button. Ctrl+Shift+S: Save as…</summary>
+    public void SaveEmail(bool ask)
+    {
+        if (!CanSaveEmail) return;
+        _ = ask ? EmailSaveActions.SaveAsAsync(this, _vm, EmailsToSave()) : EmailSaveActions.RunAsync(this, _vm, EmailsToSave());
+    }
+
+    // Design SE1 D: an email dragged from the list onto a folder outside Magpie becomes an .eml file there.
+    private Point? _dragFrom;
+    private ThreadItem? _dragItem;
+
+    private void OnThreadListDragDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragFrom = null;
+        _dragItem = null;
+        if (!EmailSaveActions.S.DragOut || e.ClickCount > 1 || Keyboard.Modifiers != ModifierKeys.None) return;
+        if (e.OriginalSource is not DependencyObject src || ItemsControl.ContainerFromElement(ThreadList, src) is not ListBoxItem row) return;   // the scroll bar, the empty part
+        if (row.DataContext is not ThreadItem { LocalDraftId: null } item || IsRowControl(src, row)) return;   // not from the tick box, the avatar or a row button
+        _dragFrom = e.GetPosition(ThreadList);
+        _dragItem = item;
+    }
+
+    private void OnThreadListDragMove(object sender, MouseEventArgs e)
+    {
+        if (_dragFrom is not { } from || _dragItem is not { } item) return;
+        if (e.LeftButton != MouseButtonState.Pressed) { _dragFrom = null; _dragItem = null; return; }
+        var now = e.GetPosition(ThreadList);
+        if (Math.Abs(now.X - from.X) < SystemParameters.MinimumHorizontalDragDistance * 2 && Math.Abs(now.Y - from.Y) < SystemParameters.MinimumVerticalDragDistance * 2) return;
+        _dragFrom = null;
+        _dragItem = null;
+        // The ticked conversations when the dragged row is one of them, else just that row.
+        var items = _vm.SelectedCount > 0 && _vm.CheckedItems.Contains(item) ? _vm.CheckedItems : new List<ThreadItem> { item };
+        var files = EmailSaveActions.DragFiles(EmailSaveActions.Of(items), out var missing, out var overLimit);
+        // Said before the drag: an email left out (not whole on this PC, or beyond the most one drag carries) is never a silent gap.
+        if (EmailSaver.DragNote(files.Count, missing, overLimit) is { Length: > 0 } note) _vm.ShowNote(note, 8);
+        if (files.Count == 0) return;
+        try { DragDrop.DoDragDrop(ThreadList, new DataObject(DataFormats.FileDrop, files.ToArray()), DragDropEffects.Copy); }
+        catch (Exception ex) { Log.Warn("drag email out: " + ex.Message); }
     }
 
     // ───────────────────────── recipient groups (designs RG1–RG5) ─────────────────────────
@@ -548,7 +609,7 @@ public partial class MainWindow : Window, IReaderHost
     }
 
     private void OnGroupsMenuOpened(object sender, RoutedEventArgs e) =>
-        GroupActions.FillMenu(GroupsMenu, () => _vm.ComposeCommand.Execute(null), _vm.ShowGroups);
+        GroupActions.FillMenu(GroupsMenu, () => _vm.ComposeCommand.Execute(null), _vm.ShowGroups, () => _vm.NewGroup(this));
 
     public void AttachUpdates(UpdateService updates) => UpdateHost.DataContext = updates;
 
@@ -590,13 +651,15 @@ public partial class MainWindow : Window, IReaderHost
         if (ctrl && shift && e.Key == Key.B) { _vm.ToggleSidebarHidden(); e.Handled = true; return; }
         // Send now / Undo on the newest waiting message (design SN1).
         if (ctrl && shift && e.Key == Key.Enter && _vm.Toasts.Any(t => t.CanSendNow)) { _vm.SendNowCommand.Execute(null); e.Handled = true; return; }
-        if (ctrl && !shift && e.Key == Key.Z && !IsMailEditing() && _vm.Toasts.Any(t => !t.Done)) { _vm.UndoSendCommand.Execute(null); e.Handled = true; return; }
+        if (ctrl && !shift && e.Key == Key.Z && !IsMailEditing() && _vm.Toasts.Any(t => t.HasButtons)) { _vm.UndoSendCommand.Execute(null); e.Handled = true; return; }
         if (e.Key == Key.Escape && !IsMailEditing() && _vm.SelectedCount > 0) { _vm.ClearSelection(); e.Handled = true; return; }
         // Design SL1: Ctrl+A ticks everything in the list, Space ticks the conversation picked in it.
         if (ctrl && !shift && e.Key == Key.A && !IsMailEditing() && !_vm.IsCalendarView && ThreadList.IsKeyboardFocusWithin)
         { _vm.SelectBy(SelectFilter.All); e.Handled = true; return; }
         if (e.Key == Key.Space && Keyboard.Modifiers is ModifierKeys.None or ModifierKeys.Shift && ThreadList.IsKeyboardFocusWithin && _vm.Selected is { } picked)
         { _vm.ToggleCheck(picked, shift); e.Handled = true; return; }
+        // Design SE1: Ctrl+S saves the open (or ticked) email as a file, Ctrl+Shift+S asks where.
+        if (ctrl && e.Key == Key.S && (Keyboard.Modifiers & ModifierKeys.Alt) == 0 && !IsMailEditing() && CanSaveEmail) { SaveEmail(ask: shift); e.Handled = true; return; }
         // Design RG2: Ctrl+Shift+N = a new email to the people of the open email you sent.
         if (ctrl && shift && e.Key == Key.N) { _vm.SamePeople(); e.Handled = true; return; }
         if (ctrl && e.Key == Key.N) { _vm.ComposeCommand.Execute(null); e.Handled = true; return; }

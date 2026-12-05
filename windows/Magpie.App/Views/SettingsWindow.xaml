@@ -318,6 +318,25 @@
                                         </StackPanel>
                                     </CheckBox>
                                 </Border>
+                                <!-- Designs RG7 B / RG8 (OP1): the other options of recipient groups -->
+                                <Border x:Name="RowGroupOptions" Style="{StaticResource FeatureRow}">
+                                    <StackPanel>
+                                        <TextBlock Text="Which emails are remembered as recent groups" FontWeight="Medium" FontSize="13.5" />
+                                        <RadioButton GroupName="RememberWho" Content="{Binding RememberTwoText}" Margin="0,6,0,2" IsEnabled="{Binding KeepRecentGroups}"
+                                                     IsChecked="{Binding RememberWho, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=two}"
+                                                     Command="{Binding SetRememberWhoCommand}" CommandParameter="two" ToolTip="The default: only real groups fill the Recent list" />
+                                        <RadioButton GroupName="RememberWho" Content="{Binding RememberOneText}" Margin="0,2" IsEnabled="{Binding KeepRecentGroups}"
+                                                     IsChecked="{Binding RememberWho, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=one}"
+                                                     Command="{Binding SetRememberWhoCommand}" CommandParameter="one" />
+                                        <TextBlock Text="A group of one person can always be made by hand: New group, or Save recipient as group… on an email you sent. With the second choice the last 20 recent groups fill up with single people." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,8" />
+                                        <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding ContactTickBoxes, Mode=TwoWay}">
+                                            <StackPanel>
+                                                <TextBlock Text="Tick boxes on the Contacts page" FontWeight="Medium" FontSize="13.5" />
+                                                <TextBlock Text="Tick several people, then New group from selected. Off: add people to a new group by typing or pasting." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </StackPanel>
+                                </Border>
                                 <Border Style="{StaticResource FeatureRow}">
                                     <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding ComposeAlwaysReadReceipt, Mode=TwoWay}">
                                         <StackPanel>
@@ -335,6 +354,126 @@
                                             <TextBlock Text="What Ctrl+V does with a picture from the clipboard. Saving still asks where to keep the file; in plain text it is always attached." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
                                         </StackPanel>
                                     </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Saving emails (designs SE1–SE2, OP2): an email as a file in a place you choose -->
+                        <TextBlock Text="SAVING EMAILS" Style="{StaticResource Text.SectionCaps}" Margin="0,26,0,10" />
+                        <Border x:Name="RowSaveEmails" Style="{StaticResource Card}" Padding="22,6">
+                            <StackPanel>
+                                <Border x:Name="RowSaveFolder" Style="{StaticResource FeatureRow}">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button x:Name="SaveFolderChoose" Style="{StaticResource Button.Secondary}" Content="Choose…" Command="{Binding ChooseSaveFolderCommand}" AutomationProperties.Name="Choose the save folder" />
+                                            <Button Style="{StaticResource Button.Link}" Content="Use Documents" Command="{Binding ResetSaveFolderCommand}" Margin="8,0,0,0" ToolTip="Back to Documents\Magpie emails" />
+                                        </StackPanel>
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="Save folder" FontWeight="Medium" FontSize="13.5" />
+                                            <TextBlock Text="{Binding SaveFolderShown}" ToolTip="{Binding SaveFolderShown}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="Where Save (Ctrl+S) puts an email. Saving makes a copy: the email stays in Magpie." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <Border Style="{StaticResource FeatureRow}">
+                                    <DockPanel>
+                                        <ComboBox x:Name="SaveFormatBox" DockPanel.Dock="Right" Width="200" ItemsSource="{Binding SaveFormatChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding SaveFormat, Mode=TwoWay}" AutomationProperties.Name="Save as" />
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="Save as" FontWeight="Medium" FontSize="13.5" />
+                                            <TextBlock Text="An email file (.eml) keeps everything, attachments inside, and opens in any email app. A PDF of a conversation is one file. Save as… lets you pick another type each time." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <Border Style="{StaticResource FeatureRow}">
+                                    <DockPanel>
+                                        <ComboBox DockPanel.Dock="Right" Width="200" ItemsSource="{Binding SaveNamingChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding SaveNaming, Mode=TwoWay}" AutomationProperties.Name="File name" />
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="File name" FontWeight="Medium" FontSize="13.5" />
+                                            <TextBlock Text="Characters a file name cannot have are left out; a second file with the same name gets (2)." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                            <TextBlock x:Name="SaveExampleText" Text="{Binding SaveExample}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <Border Style="{StaticResource FeatureRow}">
+                                    <DockPanel>
+                                        <ComboBox DockPanel.Dock="Right" Width="200" ItemsSource="{Binding SaveSubFolderChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding SaveSubFolders, Mode=TwoWay}" AutomationProperties.Name="Sub-folders" />
+                                        <StackPanel Margin="0,0,16,0">
+                                            <TextBlock Text="Sub-folders" FontWeight="Medium" FontSize="13.5" />
+                                            <TextBlock Text="Made inside the save folder and inside your places. Save as… puts the file exactly where you say." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                                <Border Style="{StaticResource FeatureRow}">
+                                    <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding SaveAttachmentsBeside, Mode=TwoWay}" IsEnabled="{Binding SaveAttachmentsBesideUsed}">
+                                        <StackPanel>
+                                            <TextBlock Text="With PDF, web page or text: also save the attachments" FontWeight="Medium" FontSize="13.5" />
+                                            <TextBlock Text="In a folder beside the file, named after it. An email file (.eml) already has them inside." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                                <Border Style="{StaticResource FeatureRow}">
+                                    <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding SaveShowOpenFolder, Mode=TwoWay}">
+                                        <StackPanel>
+                                            <TextBlock Text="After saving, show Open folder" FontWeight="Medium" FontSize="13.5" />
+                                            <TextBlock Text="The line at the bottom that says where the email went gets a link to the file or its folder." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                                <Border x:Name="RowSaveButton" Style="{StaticResource FeatureRow}">
+                                    <StackPanel>
+                                        <TextBlock Text="The Save button" FontWeight="Medium" FontSize="13.5" />
+                                        <ComboBox x:Name="SaveButtonBox" HorizontalAlignment="Left" Width="420" Margin="0,6,0,4" ItemsSource="{Binding SaveButtonChoices}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                  SelectedValue="{Binding SaveButton, Mode=TwoWay}" AutomationProperties.Name="The Save button" />
+                                        <TextBlock Text="The button is in the toolbar above an email (hide or move it in Toolbar &amp; buttons), in the right-click menu and on the bar of ticked emails. Ctrl+Shift+S always asks where." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Border>
+                                <Border x:Name="RowSaveDrag" Style="{StaticResource FeatureRow}">
+                                    <CheckBox Style="{StaticResource Toggle}" IsChecked="{Binding SaveDragOut, Mode=TwoWay}">
+                                        <StackPanel>
+                                            <TextBlock Text="Drag an email out of Magpie" FontWeight="Medium" FontSize="13.5" />
+                                            <TextBlock Text="Drag an email from the list onto the desktop or a folder in File Explorer: it becomes an email file (.eml) there. Works for emails that are whole on this PC; open one first, or use Save, when it is not." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </CheckBox>
+                                </Border>
+                                <Border x:Name="RowSavePlaces" Style="{StaticResource FeatureRow}" BorderThickness="0">
+                                    <StackPanel>
+                                        <DockPanel>
+                                            <Button x:Name="SavePlaceAdd" DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="Add a place…" Command="{Binding AddSavePlaceCommand}" IsEnabled="{Binding CanAddSavePlace}" VerticalAlignment="Center" />
+                                            <StackPanel Margin="0,0,16,0">
+                                                <TextBlock Text="My places" FontWeight="Medium" FontSize="13.5" />
+                                                <TextBlock Text="{Binding SavePlacesHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <ItemsControl x:Name="SavePlaceList" ItemsSource="{Binding SavePlaces}" Focusable="False" Margin="0,6,0,0"
+                                                      svc:DragReorder.Up="{Binding MoveSavePlaceUpCommand}" svc:DragReorder.Down="{Binding MoveSavePlaceDownCommand}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type vm:EditableSavePlace}">
+                                                    <Border BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,1,0,0" Padding="0,5" Background="Transparent">
+                                                        <DockPanel>
+                                                            <svc:DragGrip DockPanel.Dock="Left" Margin="0,0,6,0" />
+                                                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="Remove" Margin="6,0,0,0"
+                                                                    Command="{Binding DataContext.RemoveSavePlaceCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="6,0,0,0" Visibility="{Binding DataContext.ShowReorderArrows, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
+                                                                <Button Style="{StaticResource Button.Secondary}" Content="↑" Width="30" MinHeight="26" Padding="0" Margin="0,0,4,0" FontWeight="Normal"
+                                                                        Command="{Binding DataContext.MoveSavePlaceUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                                                        AutomationProperties.Name="Move this place up" ToolTip="Move up" />
+                                                                <Button Style="{StaticResource Button.Secondary}" Content="↓" Width="30" MinHeight="26" Padding="0" FontWeight="Normal"
+                                                                        Command="{Binding DataContext.MoveSavePlaceDownCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                                                        AutomationProperties.Name="Move this place down" ToolTip="Move down" />
+                                                            </StackPanel>
+                                                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="Change…" Margin="6,0,0,0"
+                                                                    Command="{Binding DataContext.ChangeSavePlaceCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
+                                                            <TextBox DockPanel.Dock="Left" Style="{StaticResource TextBox.Field}" Width="150" Text="{Binding Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" AutomationProperties.Name="Name of this place" />
+                                                            <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" Margin="10,0,0,0" TextTrimming="CharacterEllipsis" />
+                                                        </DockPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
                                 </Border>
                             </StackPanel>
                         </Border>
@@ -1132,7 +1271,7 @@
                                 <Border Style="{StaticResource Card}" Padding="0">
                                     <StackPanel>
                                         <TextBlock Text="No rules yet." Style="{StaticResource Text.Caption}" Margin="14,12" Visibility="{Binding RuleList.Count, Converter={StaticResource EqualsToVis}, ConverterParameter=0}" />
-                                        <ItemsControl ItemsSource="{Binding RuleList}" Focusable="False">
+                                        <ItemsControl ItemsSource="{Binding RuleList}" Focusable="False" svc:DragReorder.Up="{Binding MoveRuleUpCommand}" svc:DragReorder.Down="{Binding MoveRuleDownCommand}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate DataType="{x:Type vm:EditableRule}">
                                                     <Border x:Name="Item" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,0,0,1" Padding="10,8,8,8" Background="Transparent" Cursor="Hand">
@@ -1140,10 +1279,11 @@
                                                             <MouseBinding MouseAction="LeftClick" Command="{Binding DataContext.SelectRuleCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                                                         </Border.InputBindings>
                                                         <DockPanel>
+                                                            <svc:DragGrip DockPanel.Dock="Left" Margin="0,0,6,0" VerticalAlignment="Top" />
                                                             <CheckBox DockPanel.Dock="Left" Style="{StaticResource Toggle}" IsChecked="{Binding Enabled, Mode=TwoWay}" VerticalAlignment="Top" Margin="0,1,8,0"
                                                                       Command="{Binding DataContext.ToggleRuleCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                                                                       ToolTip="On / off" AutomationProperties.Name="{Binding DisplayName}" />
-                                                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top">
+                                                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Top" Visibility="{Binding DataContext.ShowReorderArrows, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
                                                                 <Button Style="{StaticResource Button.Icon}" Content="&#xE70E;" FontSize="9" MinHeight="18" Width="20" Padding="0" ToolTip="Move up (runs earlier)"
                                                                         Command="{Binding DataContext.MoveRuleUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" />
                                                                 <Button Style="{StaticResource Button.Icon}" Content="&#xE70D;" FontSize="9" MinHeight="18" Width="20" Padding="0" ToolTip="Move down (runs later)"
@@ -1451,7 +1591,8 @@
 
                         <TextBlock Text="PREVIEW" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,0,0,6" />
                         <Border BorderBrush="{DynamicResource Brush.Control.Border}" BorderThickness="1" CornerRadius="10" Padding="10,8,4,4" Background="{DynamicResource Brush.Window.Background}">
-                            <ItemsControl ItemsSource="{Binding ToolbarPreview}" Focusable="False">
+                            <ItemsControl ItemsSource="{Binding ToolbarPreview}" Focusable="False" svc:DragReorder.Rows="{Binding ToolbarRows}" svc:DragReorder.Horizontal="True"
+                                          svc:DragReorder.Up="{Binding MoveToolbarUpCommand}" svc:DragReorder.Down="{Binding MoveToolbarDownCommand}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
@@ -1479,30 +1620,33 @@
                             </Grid.ColumnDefinitions>
                             <Border x:Name="RowToolbar" Style="{StaticResource Card}" Padding="0">
                                 <StackPanel>
-                                    <Grid Margin="14,9,10,7" TextElement.FontSize="11.5" TextElement.FontWeight="SemiBold" TextElement.Foreground="{DynamicResource Brush.Text.Secondary}">
+                                    <Grid Margin="28,9,10,7" TextElement.FontSize="11.5" TextElement.FontWeight="SemiBold" TextElement.Foreground="{DynamicResource Brush.Text.Secondary}">
                                         <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="44" /><ColumnDefinition Width="*" /><ColumnDefinition Width="56" /><ColumnDefinition Width="76" />
+                                            <ColumnDefinition Width="30" /><ColumnDefinition Width="*" /><ColumnDefinition Width="56" /><ColumnDefinition Width="76" />
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="Show" />
                                         <TextBlock Grid.Column="1" Text="Button" />
                                         <TextBlock Grid.Column="2" Text="Key" />
                                         <TextBlock Grid.Column="3" Text="Order" HorizontalAlignment="Right" />
                                     </Grid>
-                                    <ItemsControl ItemsSource="{Binding ToolbarRows}" AlternationCount="2" Focusable="False">
+                                    <ItemsControl ItemsSource="{Binding ToolbarRows}" AlternationCount="2" Focusable="False" svc:DragReorder.Up="{Binding MoveToolbarUpCommand}" svc:DragReorder.Down="{Binding MoveToolbarDownCommand}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="{x:Type vm:EditableToolbarButton}">
-                                                <Border x:Name="Row" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,1,0,0" Padding="14,5,10,5">
+                                                <Border x:Name="Row" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,1,0,0" Padding="6,5,10,5" Background="Transparent">
                                                     <Grid>
                                                         <Grid.ColumnDefinitions>
-                                                            <ColumnDefinition Width="44" /><ColumnDefinition Width="*" /><ColumnDefinition Width="56" /><ColumnDefinition Width="76" />
+                                                            <ColumnDefinition Width="52" /><ColumnDefinition Width="*" /><ColumnDefinition Width="56" /><ColumnDefinition Width="76" />
                                                         </Grid.ColumnDefinitions>
-                                                        <CheckBox IsChecked="{Binding Visible, Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="{Binding ShowLabel}" />
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <svc:DragGrip Margin="0,0,6,0" />
+                                                            <CheckBox IsChecked="{Binding Visible, Mode=TwoWay}" VerticalAlignment="Center" AutomationProperties.Name="{Binding ShowLabel}" />
+                                                        </StackPanel>
                                                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                                                             <svc:IconChip Icon="{Binding IconKey}" Size="24" Mono="{Binding DataContext.Colourful, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBool}}" Margin="0,0,10,0" />
                                                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" FontSize="13" />
                                                         </StackPanel>
                                                         <TextBlock Grid.Column="2" Text="{Binding Shortcut}" FontFamily="Consolas" FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" VerticalAlignment="Center" />
-                                                        <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+                                                        <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding DataContext.ShowReorderArrows, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
                                                             <Button Style="{StaticResource Button.Secondary}" Content="↑" Width="30" MinHeight="26" Padding="0" Margin="0,0,4,0" FontWeight="Normal"
                                                                     Command="{Binding DataContext.MoveToolbarUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                                                                     AutomationProperties.Name="{Binding UpLabel}" ToolTip="{Binding UpLabel}" />
@@ -1538,6 +1682,43 @@
                                                      Command="{Binding SetButtonStyleCommand}" CommandParameter="NameOnly" />
                                     </StackPanel>
                                 </Border>
+                                <!-- Design DR1 (OP2): how the ordered lists are moved -->
+                                <Border x:Name="RowReorder" Style="{StaticResource Card}" Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Reordering lists" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                        <TextBlock Text="How you move the rows of the lists on this page and of Rules. Alt+↑ and Alt+↓ move a row with every choice." Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                        <RadioButton GroupName="ReorderStyle" Content="Grip handle; ↑ ↓ stay (default)" Margin="0,3"
+                                                     IsChecked="{Binding ReorderStyle, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=Grip}"
+                                                     Command="{Binding SetReorderStyleCommand}" CommandParameter="Grip" />
+                                        <RadioButton GroupName="ReorderStyle" Content="Drag the whole row; no ↑ ↓" Margin="0,3"
+                                                     IsChecked="{Binding ReorderStyle, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=WholeRow}"
+                                                     Command="{Binding SetReorderStyleCommand}" CommandParameter="WholeRow" />
+                                        <RadioButton GroupName="ReorderStyle" Content="Grip handle, ↑ ↓, and drag the buttons in the previews" Margin="0,3"
+                                                     IsChecked="{Binding ReorderStyle, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=GripAndPreview}"
+                                                     Command="{Binding SetReorderStyleCommand}" CommandParameter="GripAndPreview" />
+                                    </StackPanel>
+                                </Border>
+                                <!-- Design RG6 (OP1): the icon of saved groups, and where group icons show -->
+                                <Border x:Name="RowGroupIcons" Style="{StaticResource Card}" Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Group icons" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                        <TextBlock Text="The icon of saved groups: on “Save recipients as group…”, pinned groups and Pin and name…" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,6" />
+                                        <RadioButton GroupName="GroupIcon" Margin="0,3" Command="{Binding SetGroupIconCommand}" CommandParameter="pin"
+                                                     IsChecked="{Binding GroupIcon, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=pin}">
+                                            <StackPanel Orientation="Horizontal"><svc:IconChip Icon="savegroup" Size="22" Margin="0,0,8,0" /><TextBlock Text="People + pin (default)" VerticalAlignment="Center" /></StackPanel>
+                                        </RadioButton>
+                                        <RadioButton GroupName="GroupIcon" Margin="0,3" Command="{Binding SetGroupIconCommand}" CommandParameter="bookmark"
+                                                     IsChecked="{Binding GroupIcon, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=bookmark}">
+                                            <StackPanel Orientation="Horizontal"><svc:IconChip Icon="savegroupmark" Size="22" Margin="0,0,8,0" /><TextBlock Text="People + bookmark" VerticalAlignment="Center" /></StackPanel>
+                                        </RadioButton>
+                                        <RadioButton GroupName="GroupIcon" Margin="0,3" Command="{Binding SetGroupIconCommand}" CommandParameter="arrow"
+                                                     IsChecked="{Binding GroupIcon, Mode=OneWay, Converter={StaticResource EqualsToBool}, ConverterParameter=arrow}">
+                                            <StackPanel Orientation="Horizontal"><svc:IconChip Icon="savegrouparrow" Size="22" Margin="0,0,8,0" /><TextBlock Text="People + save arrow" VerticalAlignment="Center" /></StackPanel>
+                                        </RadioButton>
+                                        <CheckBox Content="Icons on every group line" IsChecked="{Binding GroupIconsEverywhere, Mode=TwoWay}" Margin="0,10,0,0"
+                                                  ToolTip="New message ▾ and Contacts › Groups. Off: only “Save recipients as group…” has an icon." />
+                                    </StackPanel>
+                                </Border>
                                 <Border x:Name="RowLook" Style="{StaticResource Card}" Margin="0,12,0,0">
                                     <StackPanel>
                                         <TextBlock Text="Look" FontWeight="SemiBold" Margin="0,0,0,8" />
@@ -1560,16 +1741,19 @@
                             <StackPanel>
                                 <TextBlock Text="Choose the buttons above your message" FontWeight="SemiBold" />
                                 <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,10"
-                                           Text="Untick a button to hide it; use the arrows to change its position. Adjacent formatting groups move into More tools when the window is narrow. Attach files and More always stay available. Apply saves the layout for open and new compose windows." />
-                                <ItemsControl ItemsSource="{Binding ComposeToolbarRows}" Focusable="False">
+                                           Text="Untick a button to hide it; drag a row by its grip, or use the arrows, to change its position. Adjacent formatting groups move into More tools when the window is narrow. Attach files and More always stay available. Apply saves the layout for open and new compose windows." />
+                                <ItemsControl ItemsSource="{Binding ComposeToolbarRows}" Focusable="False" svc:DragReorder.Up="{Binding MoveComposeToolbarUpCommand}" svc:DragReorder.Down="{Binding MoveComposeToolbarDownCommand}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:EditableComposeToolbarButton}">
-                                            <Grid Margin="0,3">
+                                            <Grid Margin="0,3" Background="Transparent">
                                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="100" /><ColumnDefinition Width="80" /></Grid.ColumnDefinitions>
-                                                <CheckBox Content="{Binding Name}" IsChecked="{Binding Visible, Mode=TwoWay}" IsEnabled="{Binding CanHide}"
-                                                          VerticalAlignment="Center" AutomationProperties.Name="{Binding ShowLabel}" />
+                                                <StackPanel Orientation="Horizontal">
+                                                    <svc:DragGrip Margin="0,0,8,0" />
+                                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Visible, Mode=TwoWay}" IsEnabled="{Binding CanHide}"
+                                                              VerticalAlignment="Center" AutomationProperties.Name="{Binding ShowLabel}" />
+                                                </StackPanel>
                                                 <TextBlock Grid.Column="1" Text="{Binding Note}" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
-                                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding DataContext.ShowReorderArrows, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
                                                     <Button Style="{StaticResource Button.Secondary}" Content="↑" Width="30" MinHeight="26" Padding="0" Margin="0,0,4,0"
                                                             Command="{Binding DataContext.MoveComposeToolbarUpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                             CommandParameter="{Binding}" AutomationProperties.Name="{Binding UpLabel}" />
@@ -1592,16 +1776,19 @@
                             <StackPanel>
                                 <TextBlock Text="Arrange the rich-text commands in Compose → More" FontWeight="SemiBold" />
                                 <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,10"
-                                           Text="Use the arrows to set your preferred order. The plain-text switch stays at the top; changes take effect after Save. Reset to default also restores this list." />
-                                <ItemsControl ItemsSource="{Binding ComposeMoreRows}" Focusable="False">
+                                           Text="Drag a row by its grip, or use the arrows, to set your preferred order. The plain-text switch stays at the top; changes take effect after Save. Reset to default also restores this list." />
+                                <ItemsControl ItemsSource="{Binding ComposeMoreRows}" Focusable="False" svc:DragReorder.Up="{Binding MoveComposeMoreUpCommand}" svc:DragReorder.Down="{Binding MoveComposeMoreDownCommand}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="{x:Type vm:EditableComposeMenuItem}">
-                                            <Grid Margin="0,3">
+                                            <Grid Margin="0,3" Background="Transparent">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" /><ColumnDefinition Width="80" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <svc:DragGrip Margin="0,0,8,0" />
+                                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Visibility="{Binding DataContext.ShowReorderArrows, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
                                                     <Button Style="{StaticResource Button.Secondary}" Content="↑" Width="30" MinHeight="26" Padding="0" Margin="0,0,4,0"
                                                             Command="{Binding DataContext.MoveComposeMoreUpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                             CommandParameter="{Binding}" AutomationProperties.Name="{Binding UpLabel}" />
@@ -1659,7 +1846,8 @@
                                         <TextBlock Text="PREVIEW" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text.Secondary}" Margin="0,0,0,6" />
                                         <Border BorderBrush="{DynamicResource Brush.Control.Border}" BorderThickness="1" CornerRadius="10" Padding="12,8" Background="{DynamicResource Brush.Window.Background}" Margin="0,0,0,12">
                                             <DockPanel>
-                                                <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding RowPreview}" Focusable="False">
+                                                <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding RowPreview}" Focusable="False" svc:DragReorder.Rows="{Binding RowActions}" svc:DragReorder.Horizontal="True"
+                                                              svc:DragReorder.Up="{Binding MoveRowActionUpCommand}" svc:DragReorder.Down="{Binding MoveRowActionDownCommand}">
                                                     <ItemsControl.ItemsPanel>
                                                         <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
                                                     </ItemsControl.ItemsPanel>
@@ -1681,12 +1869,13 @@
                                             </DockPanel>
                                         </Border>
                                         <Border BorderBrush="{DynamicResource Brush.Control.Border}" BorderThickness="1" CornerRadius="8" Padding="0">
-                                            <ItemsControl ItemsSource="{Binding RowActions}" AlternationCount="2" Focusable="False">
+                                            <ItemsControl ItemsSource="{Binding RowActions}" AlternationCount="2" Focusable="False" svc:DragReorder.Up="{Binding MoveRowActionUpCommand}" svc:DragReorder.Down="{Binding MoveRowActionDownCommand}">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate DataType="{x:Type vm:EditableRowAction}">
-                                                        <Border x:Name="Row" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,0,0,1" Padding="12,4,8,4">
+                                                        <Border x:Name="Row" BorderBrush="{DynamicResource Brush.Divider}" BorderThickness="0,0,0,1" Padding="6,4,8,4" Background="Transparent">
                                                             <DockPanel>
-                                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                                <svc:DragGrip DockPanel.Dock="Left" Margin="0,0,6,0" />
+                                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding DataContext.ShowReorderArrows, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
                                                                     <Button Style="{StaticResource Button.Secondary}" Content="↑" Width="28" MinHeight="24" Padding="0" Margin="0,0,4,0" FontWeight="Normal"
                                                                             Command="{Binding DataContext.MoveRowActionUpCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                                                                             AutomationProperties.Name="{Binding UpLabel}" ToolTip="{Binding UpLabel}" />

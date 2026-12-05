@@ -153,6 +153,10 @@ public static class MacMenus
             Sep(),
             Item("Add Account…", () => Views.AddAccountWindow.Open(null)),
             Sep(),
+            // Designs SE1–SE2: the open email as a file (.eml or text) in a place you choose. ⌘S only in the main
+            // window: in a compose window the key must not save some other email.
+            Item(MacSaveEmail.Words, () => { if (ShowMain() is { } w) _ = w.SaveEmailAsAsync(); }, window is MainWindow ? Key.S : null),
+            Sep(),
             Item("Close Window", window.Close, Key.W)));
         bar.Add(Sub("Edit",
             Item("Undo", () => EditCommands.Run("undo"), Key.Z),

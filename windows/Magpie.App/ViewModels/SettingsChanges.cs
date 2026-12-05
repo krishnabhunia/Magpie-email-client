@@ -27,7 +27,7 @@ public partial class SettingsViewModel
         _changeTimer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) };
         _changeTimer.Tick += (_, _) => { _changeTimer.Stop(); HasChanges = Snapshot() != _baseline; };
         PropertyChanged += (_, e) => { if (e.PropertyName != null && !_quiet.Contains(e.PropertyName)) NoteChange(); };
-        foreach (var list in new INotifyCollectionChanged[] { Tags, Accounts, Templates, HoverLines, RowActions, ToolbarRows, ComposeToolbarRows, ComposeMoreRows, AiConnections, QuickReplyList, RuleList })
+        foreach (var list in new INotifyCollectionChanged[] { Tags, Accounts, Templates, HoverLines, RowActions, ToolbarRows, ComposeToolbarRows, ComposeMoreRows, AiConnections, QuickReplyList, RuleList, SavePlaces })
             Track(list);
         _baseline = Snapshot();
         HasChanges = false;
@@ -74,7 +74,8 @@ public partial class SettingsViewModel
         c.UndoSendSeconds = UndoSendSeconds;
         c.Compose = ComposeDefaultsToSave();
         // Design RG1: groups come and go as emails are sent — never a settings change; only the switch is.
-        c.RecipientGroups = new RecipientGroupSettings { KeepRecent = KeepRecentGroups };
+        c.RecipientGroups = GroupOptionsTo(new RecipientGroupSettings());
+        SnapshotOptions(c);   // designs DR1, SE1 (OP2)
         c.SendWithMagpie = SendWithToSave();
         c.SyncIntervalMinutes = SyncIntervalMinutes;
         c.CloseToTray = CloseToTray;

@@ -56,6 +56,25 @@ public static class MacGroups
         return saved;
     }
 
+    /// <summary>
+    /// Design RG7: a group from a blank start — a name and the people, typed or pasted. "Save and write email" also
+    /// opens a new email to them.
+    /// </summary>
+    public static async Task<RecipientGroup?> NewGroupAsync(Window? owner = null)
+    {
+        var s = Settings;
+        var (edited, write) = await Views.GroupDialog.ShowAsync(owner, RecipientGroups.NewGroupTitle, RecipientGroups.Blank(E.Accounts),
+            g => RecipientGroups.SaveProblem(s, g.Name, g.To, g.Cc, g.Bcc));
+        if (edited == null) return null;
+        var saved = RecipientGroups.SaveAs(s, edited.Name, edited, DateTimeOffset.Now);
+        saved.AccountId = edited.AccountId;
+        saved.SenderAddress = edited.SenderAddress;
+        saved.AskOnChange = edited.AskOnChange;
+        E.SaveRecipientGroups();
+        if (write) NewEmail(saved);
+        return saved;
+    }
+
     public static async Task RenameAsync(RecipientGroup group, Window? owner = null)
     {
         var s = Settings;
@@ -128,9 +147,10 @@ public static class MacGroups
         Section(RecipientGroups.PinnedHeading, pinned, showAgo: false);
         Section(RecipientGroups.RecentHeading, recent, showAgo: true);
         menu.Items.Add(new Separator());
+        menu.Items.Add(Entry(RecipientGroups.NewGroupWords, () => _ = NewGroupAsync(owner)));   // design RG7
         if (pinned.Count + allRecent.Count == 0)
         {
-            menu.Items.Add(new MenuItem { Header = "No groups yet — send an email to two or more people", IsEnabled = false });
+            menu.Items.Add(new MenuItem { Header = "No groups yet — send an email, or make one with New group", IsEnabled = false });
             return;
         }
         var manage = new MenuItem { Header = "Manage groups" };

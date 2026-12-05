@@ -7,6 +7,20 @@
     "### Fixed"    a bug or error fixed                                          -> x.y.z
     then run: python common/scripts/release_prep.py apply --date YYYY-MM-DD   (it works the number out) -->
 
+## 25.0.0 (6 Dec 2026)
+<!-- closes: #171 #172 #173 #174 #175 -->
+### New
+- **Save an email as a file, in a place you choose.** The new **Save** button on the toolbar above an email (also **Save email** in the right-click menu, **Save** on the bar of ticked emails, **Ctrl+S**, and Ctrl+K) puts a copy in your save folder; the email stays in Magpie. The **▾** beside it has **Save as…** (Ctrl+Shift+S: choose the folder, the name and the type) and up to five places of your own. A line at the bottom says where it went, with **Show file** or **Open folder**.
+- **Four types.** An **email file (.eml)** keeps everything, attachments inside, and opens in any email app; **PDF**, **web page (.html)** and **text (.txt)** are for reading and printing, and can put the attachments in a folder beside the file. A conversation becomes one file per email, or one PDF. An email that is not whole on this PC yet is fetched first.
+- **Names and folders that sort themselves.** Files are named **Date – Sender – Subject** (or one of two other orders), without the characters a file name cannot have; a second file with the same name gets (2), nothing is ever replaced. Magpie can make sub-folders by month, by account or by sender.
+- **Drag an email out of Magpie.** Drag an email from the list onto the desktop or a folder in File Explorer and it becomes an email file (.eml) there. This works for emails that are whole on this PC; for others, open the email or use Save first.
+- **Settings → General → Saving emails** has the save folder, the type, the file name, sub-folders, attachments beside the file, the Open folder link, your places, the drag switch and what the Save button does: save to your folder with a ▾ (the default), always ask where, or only save to your folder.
+- **Make a group from a blank start.** **New group…** under the **▾** next to New message, on **Contacts → Groups**, and in Ctrl+K opens a window for the name, From and the people in To, Cc and Bcc — typed with suggestions from your contacts, or pasted as a list. **Save group**, or **Save and write email**. With the switch in Settings, the Contacts page gets tick boxes and **New group from selected**.
+- **A group can be one person.** A group needs a name and at least one person. An email you sent to one person has **New email to same person** and **Save recipient as group…** in the right-click menu, and the sending bar says **Email again**. Settings → General → Writing emails chooses which emails are remembered as recent groups: to two or more people (the default), or every email.
+- **Icons on the group lines.** **Save recipients as group…**, **New group…**, **Manage groups…** and every group in the New message menu and on Contacts → Groups have an icon. Settings → Toolbar & buttons → **Group icons** picks the icon of saved groups (people with a pin, a bookmark or a save arrow) and can leave the icons off the group lines.
+- **Drag to reorder.** Every ordered list in Settings — Toolbar & buttons, the compose toolbar, the compose More menu, the buttons on email rows, rules, and your save places — has a grip (⋮⋮) on each row: drag it and a blue line shows where the row will land; the list scrolls by itself near its edges and Esc cancels. **Alt+↑ / Alt+↓** move the focused row. Settings → Toolbar & buttons → **Reordering lists** chooses: a grip with the ↑ ↓ buttons kept (the default), drag the whole row without the buttons, or the grip, the buttons and dragging in the preview too.
+- **On the Mac:** **File → Save Email As…** (⌘S) and the same line on a right-click in the list save an email as an email file or as text; **New group…** is under the ▾ next to New message; a group can be one person; and Settings has a new **Groups & saving** tab. PDF, web page, your own places, dragging an email out, the group icons and drag to reorder are on Windows for now.
+
 ## 24.0.0 (5 Dec 2026)
 <!-- closes: #168 -->
 ### New

@@ -18,7 +18,7 @@ public partial class HeadlessTests
         var settings = MacGroups.Settings;
         var menu = new MenuFlyout();
         MacGroups.FillMenu(menu, () => { }, null);
-        Assert.Equal(3, menu.Items.Count);   // New message, a line, "No groups yet…"
+        Assert.Equal(4, menu.Items.Count);   // New message, a line, New group… (design RG7), "No groups yet…"
         Assert.Contains(menu.Items.OfType<MenuItem>(), i => !i.IsEnabled);
 
         var group = Assert.IsType<Magpie.Core.Settings.RecipientGroup>(

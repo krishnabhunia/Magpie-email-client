@@ -28,9 +28,10 @@ internal static partial class Program
         Assert(head!.FindName("SubjectText") is TextBlock && head.FindName("DeleteChip") is FrameworkElement && head.FindName("ToolbarItems") is ItemsControl,
             "The shared head has the subject, the delete-date chip and the toolbar");
         // Design RG5: "Same people" is on by default too, and shows only while the open conversation has an email you sent.
-        Assert(vm.ToolbarButtons.Count == Appearance.DefaultVisible + 1 && vm.ToolbarButtons.Any(b => b.Id == "window" && b.Name == EmailWindow.ButtonName)
-            && vm.ToolbarButtons.Any(b => b.Id == "samepeople"),
-            "The toolbar has New window and Same people among its buttons by default");
+        // Design SE1 (25.0.0): so is Save.
+        Assert(vm.ToolbarButtons.Count == Appearance.DefaultVisible + 2 && vm.ToolbarButtons.Any(b => b.Id == "window" && b.Name == EmailWindow.ButtonName)
+            && vm.ToolbarButtons.Any(b => b.Id == "samepeople") && vm.ToolbarButtons.Any(b => b.Id == "save"),
+            "The toolbar has New window, Same people and Save among its buttons by default");
         Assert(head.ToolbarCount == vm.ToolbarButtons.Count(b => b.Id != "samepeople" || vm.Reader.LatestMine != null),
             "The reading pane shows every toolbar button (Same people only for an email you sent)");
         Assert(window.FindName("ThreadList") is ListBox list && list.ItemTemplate.LoadContent() is FrameworkElement row

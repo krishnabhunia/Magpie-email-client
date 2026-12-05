@@ -304,7 +304,7 @@ public sealed partial class MainViewModel : ObservableObject
     public void ShowUndo(long outboxId, int seconds, string subject, Magpie.Core.Settings.RecipientGroup? people = null)
     {
         if (seconds <= 0) return;
-        if (people != null && RecipientGroups.Count(people) < 2) people = null;   // "them" needs two or more people
+        if (people != null && RecipientGroups.Count(people) < 1) people = null;   // design RG8: one person counts ("Email again")
         var t = new ToastItem { OutboxId = outboxId, Subject = Shorten(subject, 40), Until = DateTimeOffset.Now.AddSeconds(seconds), People = people };
         t.Refresh(DateTimeOffset.Now);
         Toasts.Add(t);
@@ -367,8 +367,8 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (Reader.LatestMine is not { } sent) { ShowNote("Open an email you sent to save its recipients as a group."); return; }
         var people = RecipientGroups.FromMessage(sent);
-        if (RecipientGroups.Count(people) < 2) { ShowNote("A group needs two or more people."); return; }
-        if (await MacGroups.SaveAsAsync(people) is { } saved) ShowNote($"Saved the group “{saved.Name}”. It is under ▾ next to New message.");
+        if (RecipientGroups.Count(people) < 1) { ShowNote("This email has no recipients to save."); return; }   // design RG8: one person is a group too
+        if (await MacGroups.SaveAsAsync(people, title: RecipientGroups.Count(people) == 1 ? "Save recipient as a group" : "Save recipients as a group") is { } saved) ShowNote($"Saved the group “{saved.Name}”. It is under ▾ next to New message.");
     }
 
     private void RemoveToast(long outboxId)

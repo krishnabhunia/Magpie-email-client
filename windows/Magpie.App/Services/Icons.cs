@@ -41,6 +41,14 @@ public static class Icons
         ["replyall"] = new("Reply all", "M12 9l-4 4 4 4 M7 9l-4 4 4 4 M8 13h7a5 5 0 0 1 5 5", "#0F6E7E", "#CCFBF1", "#99F6E4", "#134E4A"),
         ["forward"] = new("Forward", "M14 9l5 4-5 4 M19 13h-9a5 5 0 0 0-5 5", "#0369A1", "#E0F2FE", "#BAE6FD", "#0C4A6E"),
         ["samepeople"] = new("Same people", "M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M3 19c0-3 2.7-4.5 6-4.5s6 1.5 6 4.5 M18 8v6 M15 11h6", "#0369A1", "#E0F2FE", "#BAE6FD", "#0C4A6E"),
+        // Designs RG6 / RG7: a group of people, a new group, and the three choices for a saved group (pin, bookmark, save arrow).
+        ["group"] = new("Group", "M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M2.5 19.5c0-3.2 2.5-5 5.5-5s5.5 1.8 5.5 5 M14.5 5.4a3 3 0 0 1 0 5.2 M16 14.9c2.6.5 4.5 2 4.5 4.6", "#0369A1", "#E0F2FE", "#BAE6FD", "#0C4A6E"),
+        ["newgroup"] = new("New group", "M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M2.5 19.5c0-3.2 2.5-5 5.5-5s5.5 1.8 5.5 5 M14.5 5.4a3 3 0 0 1 0 5.2 M19 13v6 M16 16h6", "#0369A1", "#E0F2FE", "#BAE6FD", "#0C4A6E"),
+        ["savegroup"] = new("Save as group", "M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M2.5 19.5c0-3.2 2.5-5 5.5-5s5.5 1.8 5.5 5 M14.5 5.4a3 3 0 0 1 0 5.2 M16 12.5h5.5l-.9 3 1.9 2h-7.5l1.9-2z M18.75 17.5V21", "#0369A1", "#E0F2FE", "#BAE6FD", "#0C4A6E"),
+        ["savegroupmark"] = new("Save as group", "M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M2.5 19.5c0-3.2 2.5-5 5.5-5s5.5 1.8 5.5 5 M14.5 5.4a3 3 0 0 1 0 5.2 M16 12.5h5.5V21l-2.75-2-2.75 2z", "#0369A1", "#E0F2FE", "#BAE6FD", "#0C4A6E"),
+        ["savegrouparrow"] = new("Save as group", "M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6z M2.5 19.5c0-3.2 2.5-5 5.5-5s5.5 1.8 5.5 5 M14.5 5.4a3 3 0 0 1 0 5.2 M19 12v5.5 M16.5 15.2l2.5 2.5 2.5-2.5 M15.5 21h7", "#0369A1", "#E0F2FE", "#BAE6FD", "#0C4A6E"),
+        // Design SE1: save an email as a file — an arrow down onto a line.
+        ["save"] = new("Save", "M12 4v10 M8 10.5l4 4 4-4 M5 19h14", "#15803D", "#DCFCE7", "#BBF7D0", "#14532D"),
         ["unread"] = new("Mark unread", "M4 6h16v12H4z M4 7l8 6 8-6 M19 4h.01", "#1D4ED8", "#DBEAFE", "#BFDBFE", "#1E3A8A"),
         ["summarise"] = new("Summarise", "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z", "#6D28D9", "#EDE9FE", "#DDD6FE", "#4C1D95"),
         ["update"] = new("Updates", "M12 4v11 M7 10l5 5 5-5 M5 20h14", "#15803D", "#DCFCE7", "#BBF7D0", "#14532D"),

@@ -11,8 +11,19 @@ using Magpie.Core.Storage;
 namespace Magpie.App.ViewModels;
 
 /// <summary>A row of the contacts list (design B4): a section heading ("A", "Family") or a person.</summary>
-public sealed class ContactListItem
+public sealed class ContactListItem : System.ComponentModel.INotifyPropertyChanged
 {
+    /// <summary>Design RG7 B: the page this row is on (its tick boxes and ticked people).</summary>
+    public ContactsViewModel? Owner { get; set; }
+    public bool ShowTick => Entry != null && Email.Length > 0 && Owner?.TickBoxes == true;
+    public bool IsTicked
+    {
+        get => Owner?.IsTicked(Email) == true;
+        set { Owner?.SetTicked(Email, value); RefreshTick(); }
+    }
+    public void RefreshTick() => PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IsTicked)));
+    public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
     public string Header { get; init; } = "";
     public bool IsHeader => Header.Length > 0;
     public ContactEntry? Entry { get; init; }
@@ -145,6 +156,7 @@ public partial class ContactsViewModel : ObservableObject
                 }
                 break;
         }
+        foreach (var item in Items) item.Owner = this;   // design RG7 B: tick boxes
         Selected = Items.FirstOrDefault(i => i.Entry?.Key == keepKey) ?? Items.FirstOrDefault(i => !i.IsHeader);
     }
 

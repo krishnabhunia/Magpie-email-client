@@ -30,6 +30,13 @@ public partial class SettingsWindow : Window
         w.Show();
     }
 
+    /// <summary>Opens a page with one of its rows scrolled into view and lit up for a moment (the row's x:Name).</summary>
+    public static void OpenAt(string page, string anchor)
+    {
+        Open(page);
+        _open?.Highlight(anchor);
+    }
+
     /// <summary>Design HM1: Settings → Rules with a new rule already started.</summary>
     public static void OpenNewRule(Magpie.Core.Mail.RuleField field, string value, string name)
     {

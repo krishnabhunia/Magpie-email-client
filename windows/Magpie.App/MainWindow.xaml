@@ -685,6 +685,8 @@
                                         <Button Style="{StaticResource Button.Bulk}" Content="Mark read" Tag="markread" Click="OnBulkAction" />
                                         <Button Style="{StaticResource Button.Bulk}" Content="Mark unread" Tag="unread" Click="OnBulkAction" />
                                         <Button Style="{StaticResource Button.Bulk}" Content="Move ▾" Tag="move" Click="OnBulkAction" />
+                                        <!-- Design SE1: the ticked emails as files, as the Save button does -->
+                                        <Button Style="{StaticResource Button.Bulk}" x:Name="BulkSave" Content="Save" Tag="save" Click="OnBulkAction" ToolTip="Save the ticked emails as files (Ctrl+S)" />
                                         <Button Style="{StaticResource Button.Bulk}" Content="Tag ▾" Tag="tag" Click="OnBulkAction" Visibility="{Binding IsNotBinView, Converter={StaticResource BoolToVis}}" />
                                         <Button Style="{StaticResource Button.Bulk}" Content="Snooze ▾" Tag="snooze" Click="OnBulkAction" Visibility="{Binding IsNotBinView, Converter={StaticResource BoolToVis}}" />
                                         <Button Style="{StaticResource Button.Bulk}" Content="Pin" Tag="pin" Click="OnBulkAction" Visibility="{Binding IsNotBinView, Converter={StaticResource BoolToVis}}" />
@@ -703,6 +705,7 @@
                             </Border>
 
                             <ListBox Grid.Row="3" x:Name="ThreadList" ScrollViewer.ScrollChanged="OnThreadListScroll" Style="{StaticResource ListBox.Mail}" ItemsSource="{Binding Threads}" SelectedItem="{Binding Selected, Mode=TwoWay}" PreviewMouseLeftButtonUp="OnThreadListClick" MouseDoubleClick="OnThreadListDoubleClick"
+                                     PreviewMouseLeftButtonDown="OnThreadListDragDown" PreviewMouseMove="OnThreadListDragMove"
                                      Visibility="{Binding IsScheduledView, Converter={StaticResource InvBoolToVis}}">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate DataType="{x:Type vm:ThreadItem}">
@@ -969,7 +972,7 @@
                                                     Command="{Binding DataContext.EditToastCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                                                     Visibility="{Binding HasEdit, Converter={StaticResource BoolToVis}}" />
                                             <!-- Email them again (design RG1): a new email to the same people -->
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="Email them again" Foreground="#9FE3EC" MinHeight="24" Padding="8,2"
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="{Binding AgainText}" Foreground="#9FE3EC" MinHeight="24" Padding="8,2"
                                                     Command="{Binding DataContext.ToastAgainCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
                                                     Visibility="{Binding HasAgain, Converter={StaticResource BoolToVis}}" ToolTip="New email to the same To, Cc and Bcc" />
                                             <!-- Send now (design SN1): skip the rest of the wait -->

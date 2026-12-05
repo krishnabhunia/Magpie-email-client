@@ -31,11 +31,20 @@ public sealed class RecipientGroupSettings
 
     /// <summary>Design RG1 A: every email sent to two or more people is kept as a recent group.</summary>
     public bool KeepRecent { get; set; } = true;
+    /// <summary>Design RG8: also keep an email to one person as a recent group. Off = two or more people, as before.</summary>
+    public bool RememberSingle { get; set; }
+    /// <summary>Design RG6: the icon of saved groups — "pin" (default), "bookmark" or "arrow".</summary>
+    public string Icon { get; set; } = "pin";
+    /// <summary>Design RG6: icons on every group line (New message ▾, Contacts → Groups). Off = only "Save recipients as group…".</summary>
+    public bool IconsEverywhere { get; set; } = true;
+    /// <summary>Design RG7 B: tick boxes on the Contacts page, for "New group from selected". Off = type or paste only.</summary>
+    public bool ContactTickBoxes { get; set; }
     public List<RecipientGroup> Groups { get; set; } = new();
 
     public void Normalise()
     {
         Groups ??= new();
+        Icon = (Icon ?? "").Trim().ToLowerInvariant() is "bookmark" or "arrow" ? Icon!.Trim().ToLowerInvariant() : "pin";
         Groups.RemoveAll(g => g == null);
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var g in Groups)

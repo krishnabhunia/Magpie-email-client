@@ -44,9 +44,14 @@ public partial class MainWindow
                 : item.AccountId is { } account ? engine.AccountById(account)?.Email + " · " + item.Path : "Open " + item.Label;
             Add("Go to " + item.Label, detail ?? "", "", "navigate folder inbox view " + item.Path, () => _vm.OpenWorkspaceView(item));
         }
+        // Designs SE1–SE2: save the open (or ticked) email as a file.
+        Add("Save email", "The open email, or the ticked ones, as a file in your save folder.", "Ctrl+S", "save export file eml pdf download keep copy folder", () => SaveEmail(ask: false), () => CanSaveEmail, "Open an email first.");
+        Add("Save email as…", "Choose the folder, the name and the type: email file, PDF, web page or text.", "Ctrl+Shift+S", "save as export file eml pdf html text choose folder", () => SaveEmail(ask: true), () => CanSaveEmail, "Open an email first.");
+        Add("Saving emails settings", "Settings › General: the save folder, file type, names, sub-folders and favourite places.", "", "save folder place favourite eml pdf settings", () => SettingsWindow.OpenAt("General", "RowSaveEmails"));
         // Designs RG2 / RG5: recipient groups.
         Add(RecipientGroups.SamePeopleWords, "A blank email to the To, Cc and Bcc of the open email you sent.", "Ctrl+Shift+N", "group recipients again same people",
             _vm.SamePeople, () => _vm.CanSamePeople, "Open an email you sent first.");
+        Add("New group", "A recipient group made from a blank start: a name and the people.", "", "group recipients create blank new", () => _vm.NewGroup(this), CanCompose, "Add an account first.");
         Add("Manage email groups", "Contacts › Groups: rename, edit, pin or delete recipient groups.", "", "group recipients pinned recent", _vm.ShowGroups);
         foreach (var g in RecipientGroups.Pinned(GroupActions.Settings).Concat(RecipientGroups.Recent(GroupActions.Settings)))
         {

@@ -185,9 +185,9 @@ public class Release110Tests
     {
         var a = new Appearance();
         Assert.Equal(Appearance.ToolbarIds, a.Toolbar.Select(b => b.Id));
-        // 23.0.0 (design RG5): Same people is on by default as well, after the first DefaultVisible buttons.
-        Assert.Equal(Appearance.DefaultVisible + 1, a.Toolbar.Count(b => b.Visible));
-        Assert.Equal(Appearance.ToolbarIds.Take(Appearance.DefaultVisible).Append("samepeople"), a.Toolbar.Where(b => b.Visible).Select(b => b.Id));
+        // 24.0.0 (design RG5) and 25.0.0 (design SE1): Same people and Save are on by default as well, after the first DefaultVisible buttons.
+        Assert.Equal(Appearance.DefaultVisible + 2, a.Toolbar.Count(b => b.Visible));
+        Assert.Equal(Appearance.ToolbarIds.Take(Appearance.DefaultVisible).Append("samepeople").Append("save"), a.Toolbar.Where(b => b.Visible).Select(b => b.Id));
 
         a.Toolbar = new() { new() { Id = "pin" }, new() { Id = "bogus" }, new() { Id = "pin", Visible = false }, new() { Id = "archive", Visible = false } };
         a.Normalise();

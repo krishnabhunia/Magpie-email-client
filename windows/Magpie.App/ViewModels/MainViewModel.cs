@@ -308,7 +308,11 @@ public partial class UndoToast : ObservableObject
     /// <summary>Design RG1: "Email them again" on the bar of a message just sent — a new email to the same people.</summary>
     public Action? AgainAction { get; init; }
     public bool HasAgain => AgainAction != null;
-    public bool HasButtons => !Done;
+    /// <summary>"Email them again", or "Email again" for one person (design RG8).</summary>
+    public string AgainText { get; init; } = Core.Mail.RecipientGroups.AgainWords;
+    /// <summary>Design SE1: a line that only says what happened and offers a link ("Saved to … · Open folder"); no Undo.</summary>
+    public bool NoUndo { get; init; }
+    public bool HasButtons => !Done && !NoUndo;
     /// <summary>"Send now" only for a message in its undo window — not for one scheduled for later (that has its own button in Scheduled).</summary>
     public bool CanSendNow => !Done && _showCountdown && OutboxId > 0;
 
@@ -1388,6 +1392,7 @@ public partial class MainViewModel : ObservableObject
         AddToast(new UndoToast(outboxId, $"Sending \"{Shorten(subject, 44)}\"", DateTimeOffset.Now.AddSeconds(seconds), showCountdown: true)
         {
             AgainAction = people == null ? null : () => GroupActions.NewEmailTo(people),
+            AgainText = Core.Mail.RecipientGroups.AgainWordsFor(people == null ? 2 : Core.Mail.RecipientGroups.Count(people)),
         });
     }
 
@@ -1447,6 +1452,10 @@ public partial class MainViewModel : ObservableObject
     public void ShowActionToast(string text, Action undo, Action? edit = null, int seconds = 8, long outboxId = 0, bool countdown = false, string editText = "Edit") =>
         AddToast(new UndoToast(outboxId, text, DateTimeOffset.Now.AddSeconds(seconds), showCountdown: outboxId > 0 || countdown) { UndoAction = undo, EditAction = edit, EditText = editText });
 
+    /// <summary>A line with one link and no Undo (design SE1: "Saved to D:\Emails" · Open folder).</summary>
+    public void ShowLinkToast(string text, string linkText, Action link, int seconds = 8) =>
+        AddToast(new UndoToast(0, text, DateTimeOffset.Now.AddSeconds(seconds), showCountdown: false) { EditAction = link, EditText = linkText, NoUndo = true });
+
     [RelayCommand]
     private void EditToast(UndoToast? toast)
     {
@@ -1459,7 +1468,7 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void UndoSend(UndoToast? toast)
     {
-        toast ??= Toasts.LastOrDefault(t => !t.Done);
+        toast ??= Toasts.LastOrDefault(t => t.HasButtons);
         if (toast == null) return;
         Toasts.Remove(toast);
         RefreshToasts();

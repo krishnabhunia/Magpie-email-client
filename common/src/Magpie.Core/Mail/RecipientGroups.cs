@@ -40,7 +40,59 @@ public static class RecipientGroups
     public const string ManageWords = "Manage groups…";
     public const string PinnedHeading = "Pinned groups";
     public const string RecentHeading = "Recent";
-    public const string NothingYet = "No groups yet. Send an email to two or more people and they show here.";
+    public const string NothingYet = "No groups yet. Send an email to two or more people, or make one with New group.";
+    public const string NewGroupWords = "New group…";
+    public const string NewGroupTitle = "New group";
+    public const string FromSelectedWords = "New group from selected";
+
+    // ── designs RG6 / RG8 / OP1: icons, one person, and the choices in Settings ──
+
+    /// <summary>Icon ids (Windows icon set, Mac menu icons): a group, a new group, and the three choices for a saved group.</summary>
+    public const string GroupIcon = "group";
+    public const string NewGroupIcon = "newgroup";
+    public static readonly (string Id, string Label, string IconId)[] IconChoices =
+    {
+        ("pin", "People + pin", "savegroup"),
+        ("bookmark", "People + bookmark", "savegroupmark"),
+        ("arrow", "People + save arrow", "savegrouparrow"),
+    };
+
+    /// <summary>The icon of saved (pinned) groups and of "Save recipients as group…", as chosen in Settings.</summary>
+    public static string SaveIcon(RecipientGroupSettings s) => IconChoices.FirstOrDefault(c => c.Id == s.Icon) is { IconId: { } id } ? id : "savegroup";
+
+    /// <summary>An email is kept as a recent group from this many people on: two, or one when "Every email, also to one person" is chosen.</summary>
+    public static int MinToRemember(RecipientGroupSettings s) => s.RememberSingle ? 1 : 2;
+
+    public const string RememberTwoWords = "Emails to two or more people";
+    public const string RememberOneWords = "Every email, also to one person";
+
+    /// <summary>The words follow the number of people: "same person" for one, "same people" for more.</summary>
+    public static string SamePeopleWordsFor(int people) => people == 1 ? "New email to same person" : SamePeopleWords;
+    public static string SamePeopleButtonFor(int people) => people == 1 ? "Same person" : SamePeopleButton;
+    public static string SaveWordsFor(int people) => people == 1 ? "Save recipient as group…" : SaveWords;
+    public static string AgainWordsFor(int people) => people == 1 ? "Email again" : AgainWords;
+
+    /// <summary>
+    /// A pasted list as one address line: semicolons and line breaks count as commas, so a column copied from a sheet
+    /// or a line from another mail app becomes separate people.
+    /// </summary>
+    public static string Tidy(string? pasted)
+    {
+        var parts = (pasted ?? "").Replace("\r", "\n").Split(new[] { '\n', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        return string.Join(", ", parts.Select(p => p.Trim().Trim(',').Trim()).Where(p => p.Length > 0));
+    }
+
+    /// <summary>Design RG7: an empty group to fill in, from the first account that can send.</summary>
+    public static RecipientGroup Blank(IReadOnlyList<Account> accounts)
+    {
+        var from = accounts.FirstOrDefault(a => a.Enabled) ?? accounts.FirstOrDefault();
+        return new RecipientGroup { AccountId = from?.Id ?? "", Pinned = true };
+    }
+
+    /// <summary>Design RG7 B: the ticked contacts as the To line of a new group.</summary>
+    public static string ToLine(IEnumerable<(string Name, string Address)> people) =>
+        Composer.FormatList(people.Where(p => !string.IsNullOrWhiteSpace(p.Address)).GroupBy(p => Norm(p.Address)).Select(g => g.First())
+            .Select(p => new MailboxAddress(string.IsNullOrWhiteSpace(p.Name) ? null : p.Name.Trim(), p.Address.Trim())));
 
     private static IEnumerable<MailboxAddress> People(string line) => Composer.ParseAddresses(line).Mailboxes;
 
@@ -144,12 +196,12 @@ public static class RecipientGroups
         messages.LastOrDefault(m => isMine(m) && (m.Flags & MessageFlags.Draft) == 0 && !draftFolders.Contains(m.FolderId));
 
     /// <summary>
-    /// Design RG1 A: called when an email is queued. Two or more people → the matching group is marked as used, or a
+    /// Design RG1 A: called when an email is queued. Two or more people (one, with RG8's setting) → the matching group is marked as used, or a
     /// recent group is added (the oldest recent ones beyond 20 go). Returns the group, or null when nothing was kept.
     /// </summary>
     public static RecipientGroup? Record(RecipientGroupSettings s, string accountId, string senderAddress, string to, string cc, string bcc, string subject, DateTimeOffset now)
     {
-        if (Count(to, cc, bcc) < 2) return null;
+        if (Count(to, cc, bcc) < MinToRemember(s)) return null;
         var key = Key(to, cc, bcc);
         // A pinned group with these people wins over a recent one: no recent twin of a pinned group.
         var match = s.Groups.Where(g => Key(g) == key).OrderByDescending(g => g.Pinned).FirstOrDefault();
@@ -258,6 +310,26 @@ public static class RecipientGroups
         s.Groups.RemoveAll(x => x != g && !x.Pinned && Key(x) == key);
         s.Trim();
         return g;
+    }
+
+    /// <summary>
+    /// The groups that already hold exactly these people, as copies — taken before <see cref="SaveAs"/>, which renames a
+    /// pinned one or pins a recent one instead of making a twin, so that <see cref="UndoSave"/> can put them back.
+    /// </summary>
+    public static List<RecipientGroup> Twins(RecipientGroupSettings s, RecipientGroup people)
+    {
+        var key = Key(people);
+        return s.Groups.Where(g => Key(g) == key).Select(g => g.Clone()).ToList();
+    }
+
+    /// <summary>
+    /// Undo of a save: the saved group goes, and the groups that were there before (<see cref="Twins"/>) come back as
+    /// they were — name, pin, account and options. With none before, the save made a new group and Undo just removes it.
+    /// </summary>
+    public static void UndoSave(RecipientGroupSettings s, string savedId, IReadOnlyList<RecipientGroup> before)
+    {
+        s.Groups.RemoveAll(g => g.Id == savedId || before.Any(b => b.Id == g.Id));
+        s.Groups.AddRange(before.Select(b => b.Clone()));
     }
 
     /// <summary>A name not yet used by a pinned group: "Q3 board", "Q3 board (2)"…</summary>

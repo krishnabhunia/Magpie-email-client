@@ -42,6 +42,16 @@ public partial class ContactsView : UserControl
 
     private static Magpie.Core.Settings.RecipientGroup? GroupOf(object sender) => (sender as FrameworkElement)?.Tag is EmailGroupItem item ? item.Group : null;
 
+    // Design RG7: a group from a blank start, or from the ticked contacts (B, a setting).
+    private void OnNewGroup(object sender, RoutedEventArgs e) => Main?.NewGroup(Window.GetWindow(this));
+    private void OnGroupFromSelected(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not ContactsViewModel vm || vm.TickedCount == 0) return;
+        Main?.NewGroup(Window.GetWindow(this), vm.TickedToLine());
+        vm.ClearTicks();
+    }
+    private void OnClearTicks(object sender, RoutedEventArgs e) => (DataContext as ContactsViewModel)?.ClearTicks();
+
     private void OnGroupNewEmail(object sender, RoutedEventArgs e) { if (GroupOf(sender) is { } g) GroupActions.NewEmail(g); }
     private void OnGroupPin(object sender, RoutedEventArgs e) { if (GroupOf(sender) is { } g) GroupActions.SaveAs(Window.GetWindow(this), g, "Pin and name the group"); }
     private void OnGroupEdit(object sender, RoutedEventArgs e) { if (GroupOf(sender) is { } g) GroupActions.Edit(Window.GetWindow(this), g); }

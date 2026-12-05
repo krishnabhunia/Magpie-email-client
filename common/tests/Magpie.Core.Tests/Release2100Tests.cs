@@ -227,8 +227,8 @@ public sealed class Release2100Tests
     {
         var a = new Appearance();
         var shown = a.Toolbar.Where(b => b.Visible).Select(b => b.Id).ToList();
-        // 23.0.0 (design RG5) added Same people, shown by default too.
-        Assert.Equal(new[] { "archive", "delete", "snooze", "setaside", "remind", "tag", "pin", "move", "window", "samepeople" }, shown);
+        // 24.0.0 (design RG5) added Same people and 25.0.0 (design SE1) added Save, both shown by default too.
+        Assert.Equal(new[] { "archive", "delete", "snooze", "setaside", "remind", "tag", "pin", "move", "window", "samepeople", "save" }, shown);
         Assert.Equal(new[] { "unread", "replyall", "forward" }, a.Toolbar.Where(b => !b.Visible).Select(b => b.Id));
         Assert.Equal(a.Toolbar.Count, a.Toolbar.Select(b => b.Id).Distinct().Count());
     }

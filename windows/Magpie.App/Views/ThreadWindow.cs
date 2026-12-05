@@ -333,6 +333,14 @@ public sealed class ThreadWindow : Window, IReaderHost
         if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None && !AnyMenuOrCardOpen()) { e.Handled = true; CloseOnce(); return; }
         if (e.Key == Key.W && Keyboard.Modifiers == ModifierKeys.Control) { e.Handled = true; CloseOnce(); return; }
         if (Keyboard.FocusedElement is TextBoxBase or PasswordBox or ComboBox) return;   // typing a note to the organiser
+        // Design SE1: Ctrl+S saves this email as a file, Ctrl+Shift+S asks where.
+        if (e.Key == Key.S && Keyboard.Modifiers is ModifierKeys.Control or (ModifierKeys.Control | ModifierKeys.Shift) && _reader.HasThread)
+        {
+            e.Handled = true;
+            var what = EmailSaveActions.Of(_reader);
+            _ = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? EmailSaveActions.SaveAsAsync(this, _main, what) : EmailSaveActions.RunAsync(this, _main, what);
+            return;
+        }
         if (Keyboard.Modifiers != ModifierKeys.None && Keyboard.Modifiers != ModifierKeys.Shift) return;
         var shift = Keyboard.Modifiers == ModifierKeys.Shift;
         var r = _reader;

@@ -81,6 +81,38 @@
       </ScrollViewer>
     </TabItem>
 
+    <!-- Designs RG8 and SE1–SE2: groups of one person, and saving an email as a file -->
+    <TabItem Header="Groups &amp; saving" Name="GroupsSavingTab">
+      <ScrollViewer>
+        <StackPanel Spacing="10" Margin="4,10">
+          <TextBlock Text="Email groups" Classes="heading" />
+          <CheckBox Name="KeepRecentGroupsBox" IsChecked="{Binding KeepRecentGroups}" Content="Remember the people of emails I send as recent groups" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="28,-8,0,0"
+                     Text="The last 20 are under ▾ next to New message, where a group can be pinned and named. Only the people are kept, on this Mac — never the subject or the text." />
+          <Grid ColumnDefinitions="170,*">
+            <TextBlock Text="Remember" VerticalAlignment="Center" />
+            <ComboBox Name="RememberWhoBox" Grid.Column="1" ItemsSource="{Binding RememberWhoNames}" SelectedIndex="{Binding RememberWhoIndex}" IsEnabled="{Binding KeepRecentGroups}" />
+          </Grid>
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                     Text="A group of one person can always be made by hand: ▾ → New group…, or Message → Save Recipients as Group… on an email you sent. With “Every email” the recent list fills up with single people." />
+
+          <TextBlock Text="Saving emails" Classes="heading" Margin="0,18,0,0" />
+          <TextBlock Classes="muted" FontSize="12.5" TextWrapping="Wrap"
+                     Text="File → Save Email As… (⌘S), or right-click an email in the list. Saving makes a copy: the email stays in Magpie. A conversation with several emails asks for a folder and saves each email as its own file." />
+          <Grid ColumnDefinitions="170,*" RowDefinitions="Auto,Auto">
+            <TextBlock Text="Save as" VerticalAlignment="Center" />
+            <ComboBox Name="SaveFormatBox" Grid.Column="1" ItemsSource="{Binding SaveFormatNames}" SelectedIndex="{Binding SaveFormatIndex}" Margin="0,0,0,8" />
+            <TextBlock Grid.Row="1" Text="File name" VerticalAlignment="Center" />
+            <ComboBox Name="SaveNamingBox" Grid.Row="1" Grid.Column="1" ItemsSource="{Binding SaveNamingNames}" SelectedIndex="{Binding SaveNamingIndex}" />
+          </Grid>
+          <TextBlock Name="SaveExampleText" Text="{Binding SaveExample}" Classes="muted" FontSize="12" TextWrapping="Wrap" />
+          <CheckBox IsChecked="{Binding SaveAttachmentsBeside}" Content="With text: also save the attachments in a folder beside the file" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap"
+                     Text="An email file (.eml) keeps everything, attachments inside, and opens in Mail and other email apps. PDF, web page, favourite places and dragging an email out are in Magpie for Windows for now." />
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+
     <TabItem Header="Updates" Name="UpdatesTab">
       <StackPanel Spacing="12" Margin="4,10">
         <TextBlock Text="Updates" Classes="heading" />

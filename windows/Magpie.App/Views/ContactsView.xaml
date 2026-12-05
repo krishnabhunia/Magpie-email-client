@@ -4,6 +4,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="clr-namespace:Magpie.App.ViewModels"
+             xmlns:svc="clr-namespace:Magpie.App.Services"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:ContactsViewModel}"
              Background="{DynamicResource Brush.Card.Background}">
@@ -51,7 +52,17 @@
                 <!-- Recipient groups (designs RG2, RG5 place 4): people you emailed together; one click writes to them again -->
                 <Border x:Name="EmailGroupsPanel" DockPanel.Dock="Top" Margin="14,4,14,8" Visibility="{Binding ShowEmailGroups, Converter={StaticResource BoolToVis}}">
                     <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Email groups" Style="{StaticResource Text.SectionCaps}" Margin="0,4,0,6" />
+                        <DockPanel DockPanel.Dock="Top" Margin="0,2,0,6">
+                            <!-- Design RG7: a group made from a blank start -->
+                            <Button x:Name="NewGroupButton" DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" MinHeight="26" Padding="8,1" Click="OnNewGroup"
+                                    ToolTip="A new group: give it a name and add the people" AutomationProperties.Name="New group">
+                                <StackPanel Orientation="Horizontal">
+                                    <svc:IconChip Icon="newgroup" Size="18" Margin="0,0,6,0" />
+                                    <TextBlock Text="New group" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="Email groups" Style="{StaticResource Text.SectionCaps}" VerticalAlignment="Center" />
+                        </DockPanel>
                         <TextBlock DockPanel.Dock="Top" Text="{Binding NoEmailGroupsText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,0,0,6"
                                    Visibility="{Binding NoEmailGroups, Converter={StaticResource BoolToVis}}" />
                         <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" Focusable="False">
@@ -66,6 +77,8 @@
                                                     <Border DockPanel.Dock="Right" CornerRadius="8" Padding="6,0" Margin="6,0,8,0" VerticalAlignment="Center" Background="{DynamicResource Brush.Badge.Local.Background}">
                                                         <TextBlock Text="{Binding Badge}" FontSize="10.5" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Badge.Local.Text}" />
                                                     </Border>
+                                                    <svc:IconChip DockPanel.Dock="Left" Icon="{Binding IconKey}" Size="20" Margin="0,0,8,0" VerticalAlignment="Center"
+                                                                  Visibility="{Binding ShowIcon, Converter={StaticResource BoolToVis}}" />
                                                     <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                                 </DockPanel>
                                                 <TextBlock Text="{Binding Summary}" FontSize="12" Foreground="{DynamicResource Brush.Text.Secondary}" TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
@@ -87,6 +100,20 @@
                         </ScrollViewer>
                     </DockPanel>
                 </Border>
+                <!-- Design RG7 B (a setting): the ticked contacts become a new group -->
+                <Border x:Name="TickedBar" DockPanel.Dock="Bottom" Background="{DynamicResource Brush.Card.Hover}" BorderBrush="{DynamicResource Brush.Card.Border}" BorderThickness="0,1,0,0"
+                        Padding="12,6" Visibility="{Binding HasTicked, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="Clear" FontSize="12" Padding="8,2" MinHeight="22" Click="OnClearTicks" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" MinHeight="26" Padding="8,1" Click="OnGroupFromSelected" AutomationProperties.Name="New group from selected">
+                            <StackPanel Orientation="Horizontal">
+                                <svc:IconChip Icon="newgroup" Size="18" Margin="0,0,6,0" />
+                                <TextBlock Text="New group from selected" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <TextBlock Text="{Binding TickedText}" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    </DockPanel>
+                </Border>
                 <ListBox Style="{StaticResource ListBox.Flat}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected, Mode=TwoWay}"
                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                          AutomationProperties.Name="Contacts">
@@ -96,6 +123,8 @@
                                 <TextBlock Text="{Binding Header}" Style="{StaticResource Text.SectionCaps}" Margin="8,10,0,2"
                                            Visibility="{Binding IsHeader, Converter={StaticResource BoolToVis}}" />
                                 <DockPanel Margin="4,5" Visibility="{Binding IsHeader, Converter={StaticResource InvBoolToVis}}">
+                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsTicked, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,8,0" Focusable="False"
+                                              Visibility="{Binding ShowTick, Converter={StaticResource BoolToVis}}" ToolTip="Tick people, then New group from selected" />
                                     <Border DockPanel.Dock="Left" Width="32" Height="32" CornerRadius="16" Background="{Binding Avatar}" Margin="0,0,10,0">
                                         <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="11.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>

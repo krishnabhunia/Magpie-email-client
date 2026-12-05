@@ -43,9 +43,9 @@
                                             <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="6,0,2,0" Visibility="{Binding ShowText, Converter={StaticResource BoolToVis}}" />
                                         </StackPanel>
                                     </Button>
-                                    <!-- Delete ▾ (design AD1): auto-delete this sender's future emails -->
-                                    <Button Style="{StaticResource Button.ToolbarIcon}" Content="▾" Padding="4,0" MinWidth="18" Margin="-4,0,6,4" Click="OnDeleteDropdown"
-                                            ToolTip="Delete now, or auto-delete future emails from this sender" AutomationProperties.Name="Delete options"
+                                    <!-- Delete ▾ (design AD1): auto-delete this sender's future emails. Save ▾ (design SE1 C): Save as… and the favourite places -->
+                                    <Button Style="{StaticResource Button.ToolbarIcon}" Content="▾" Padding="4,0" MinWidth="18" Margin="-4,0,6,4" Click="OnDropdown"
+                                            ToolTip="{Binding DropdownTip}" AutomationProperties.Name="{Binding DropdownName}"
                                             Visibility="{Binding HasDropdown, Converter={StaticResource BoolToVis}}" />
                                 </StackPanel>
                             </DataTemplate>

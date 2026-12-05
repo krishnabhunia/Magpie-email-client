@@ -446,7 +446,15 @@ public partial class SettingsViewModel : ObservableObject
         ("Start with Windows", "General", "Starts quietly when you sign in", "startup boot login start windows", "RowStartup"),
         ("Right-click menu", "General", "Send with Magpie in File Explorer: attach files or compress them to ZIP, 7Z, RAR or TAR.GZ first", "right click right-click context menu explorer send with magpie zip 7z 7-zip rar winrar tar gz compress archive folder files attach temporary temp clean", "RowSendWith"),
         ("Writing emails", "General", "Spelling, folded quotes, the forgotten-attachment question, read receipts and pasted pictures", "compose writing email spelling spellcheck quote quoted fold forgot attachment read receipt pasted paste picture screenshot clipboard", "RowWriting"),
+        ("Saving emails", "General", "Save an email as a file in a folder you choose: email file (.eml), PDF, web page or text", "save email export file eml pdf html text folder copy keep download backup archive disk", "RowSaveEmails"),
+        ("Save folder and my places", "General", "Where Save puts an email, and up to five favourite places under Save ▾", "save folder place places favourite location path documents where", "RowSavePlaces"),
+        ("The Save button", "General", "Save to my folder with Save as… and my places under ▾, always ask where, or only save to my folder", "save button ask where menu save as ctrl+s", "RowSaveButton"),
+        ("Drag an email out of Magpie", "General", "Drag an email from the list onto the desktop or a folder: it becomes an email file (.eml)", "drag drop out explorer desktop eml file save", "RowSaveDrag"),
         ("Recent email groups", "General", "Keep the people of emails sent to two or more as recent groups, for New message ▾ and Contacts › Groups", "group groups recipients same people again recent pinned email them remember", "RowRecentGroups"),
+        ("Groups of one person", "General", "Also remember an email to one person as a recent group, or only emails to two or more people", "group one person single recipient remember recent every email", "RowGroupOptions"),
+        ("Tick boxes on the Contacts page", "General", "Tick several contacts, then New group from selected", "contacts tick boxes checkbox select several new group from selected", "RowGroupOptions"),
+        ("Drag to reorder", "Toolbar", "Move the rows of the toolbar, compose and row-button lists and of Rules with a grip, the whole row or in the preview", "drag reorder order move grip handle arrows rows list up down sort", "RowReorder"),
+        ("Group icons", "Toolbar", "The icon of saved groups (pin, bookmark or save arrow) and whether every group line has an icon", "group icon icons pin bookmark arrow save recipients as group menu", "RowGroupIcons"),
         ("Replies go to", "Accounts", "The Reply-To put in new messages, replies and forwards from an account", "reply to reply-to replies go to address answer account", "RowAccounts"),
         ("Start-up screen", "General", "The card you see while Magpie opens: every time, only after an update, or never", "splash start-up startup screen logo loading launch opening steps accounts", "RowSplash"),
         ("Tags", "General", "Your tags and their colours", "tags labels colour color", "RowTags"),
@@ -841,6 +849,7 @@ public partial class SettingsViewModel : ObservableObject
         _composeFoldQuote = compose.FoldQuotedText;
         _composeAttachmentCheck = compose.AttachmentCheck;
         _keepRecentGroups = (c.RecipientGroups ?? new()).KeepRecent;
+        LoadOptions(c);   // designs OP1, OP2: the other options of RG6–RG8, DR1 and SE1
         _composeAlwaysReadReceipt = compose.AlwaysReadReceipt;
         _composePastedPicture = compose.PastedPicture;
         LoadSendWith(c);   // design SM5
@@ -1132,7 +1141,8 @@ public partial class SettingsViewModel : ObservableObject
         c.EmptyTrashAfterDays = EmptyTrashAfterDays;
         c.UndoSendSeconds = UndoSendSeconds;
         c.Compose = ComposeDefaultsToSave();
-        (c.RecipientGroups ??= new()).KeepRecent = KeepRecentGroups;   // design RG1 A; the groups themselves are not Settings' to save
+        GroupOptionsTo(c.RecipientGroups ??= new());   // designs RG1 A, OP1; the groups themselves are not Settings' to save
+        SaveOptions(c);   // designs DR1, SE1 (OP2)
         c.SendWithMagpie = SendWithToSave();   // design SM5
         c.SyncIntervalMinutes = SyncIntervalMinutes;
         c.CloseToTray = CloseToTray;

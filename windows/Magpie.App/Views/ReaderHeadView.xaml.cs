@@ -70,9 +70,15 @@ public partial class ReaderHeadView : UserControl
         if (_host != null && sender is FrameworkElement { Tag: ToolbarButtonVm b } anchor) _host.RunAction(b.Id, anchor);
     }
 
-    private void OnDeleteDropdown(object sender, RoutedEventArgs e)
+    /// <summary>The ▾ beside Delete (design AD1) or Save (design SE1 C).</summary>
+    private void OnDropdown(object sender, RoutedEventArgs e)
     {
         if (_host is not { Reader.HasThread: true } host || sender is not FrameworkElement anchor) return;
+        if (anchor.DataContext is ToolbarButtonVm { Id: "save" })   // no Tag here: the buttons with a Tag are the toolbar's own
+        {
+            ReaderActions.ShowMenu(anchor, EmailSaveActions.Menu(host.Window, host.Main, () => EmailSaveActions.Of(host.Reader)));
+            return;
+        }
         ReaderActions.ShowMenu(anchor, ReaderActions.DeleteMenu(host, withDeleteNow: true));
     }
 

@@ -47,6 +47,8 @@ public partial class MainWindow : Window
         {
             if (e.Key == Key.F1 && e.KeyModifiers == KeyModifiers.None) { Views.InfoWindow.Open(); e.Handled = true; }
         };
+        SaveEmailItem.Click += (_, _) => _ = SaveEmailAsAsync();   // designs SE1–SE2
+        ThreadMenu.Opening += (_, e) => { if (ViewModel.Selected is not { IsLocalDraft: false }) e.Cancel = true; };
         ThreadList.KeyDown += OnListKey;
         ThreadList.DoubleTapped += (_, _) => ViewModel.OpenSelectedDraft();   // a draft opens in a compose window
     }
@@ -65,6 +67,16 @@ public partial class MainWindow : Window
     {
         if (e.Source is Visual v && v.FindAncestorOfType<Button>(includeSelf: true) != null) return;
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && e.ClickCount == 1) BeginMoveDrag(e);
+    }
+
+    /// <summary>
+    /// Designs SE1–SE2: File → Save Email As… (⌘S) and the right-click line — the picked conversation's emails as
+    /// files (.eml or text) in a place you choose.
+    /// </summary>
+    public Task SaveEmailAsAsync()
+    {
+        if (ViewModel.Selected is not { IsLocalDraft: false } item) { ViewModel.ShowNote("Open an email first to save it."); return Task.CompletedTask; }
+        return MacSaveEmail.SaveAsAsync(this, ViewModel, MacSaveEmail.Emails(item.Row.AccountId, item.Row.ThreadKey));
     }
 
     /// <summary>⌫ or Delete on the list moves the conversation to Trash (⌘⌫ works everywhere through the Message menu).</summary>

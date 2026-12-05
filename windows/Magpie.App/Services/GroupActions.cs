@@ -44,6 +44,39 @@ public static class GroupActions
         return saved;
     }
 
+    /// <summary>
+    /// Design RG7: "New group…" — the group window, empty (or with <paramref name="to"/> filled: "New group from
+    /// selected"). The group is pinned at once; "Save and write email" also opens a blank email to it.
+    /// </summary>
+    /// <summary><paramref name="undo"/> is what Undo has to do: remove the group — or, when these people already were a
+    /// group (which the save renamed or pinned), put that group back as it was.</summary>
+    public static RecipientGroup? NewGroup(Window? owner, string to, out Action? undo)
+    {
+        undo = null;
+        var s = Settings;
+        var start = RecipientGroups.Blank(E.Accounts);
+        start.To = to;
+        var (edited, write) = GroupDialogs.EditFull(owner, RecipientGroups.NewGroupTitle, start, "Save group",
+            g => RecipientGroups.SaveProblem(s, g.Name, g.To, g.Cc, g.Bcc), "Save and write email");
+        if (edited == null) return null;
+        var before = RecipientGroups.Twins(s, edited);
+        var saved = RecipientGroups.SaveAs(s, edited.Name, edited, DateTimeOffset.Now);
+        saved.AccountId = edited.AccountId;
+        saved.SenderAddress = edited.SenderAddress;
+        saved.AskOnChange = edited.AskOnChange;
+        E.SaveRecipientGroups();
+        undo = () =>
+        {
+            RecipientGroups.UndoSave(Settings, saved.Id, before);
+            E.SaveRecipientGroups();
+        };
+        if (write) NewEmail(saved);
+        return saved;
+    }
+
+    /// <summary>The icon of a group line, or null when Settings says only "Save recipients as group…" has one (RG6).</summary>
+    public static string? LineIcon(RecipientGroup g) => !Settings.IconsEverywhere ? null : g.Pinned ? RecipientGroups.SaveIcon(Settings) : RecipientGroups.GroupIcon;
+
     private static string SuggestName(RecipientGroup people) =>
         string.IsNullOrWhiteSpace(people.LastSubject) ? RecipientGroups.DisplayName(people) : people.LastSubject.Trim();
 
@@ -57,6 +90,8 @@ public static class GroupActions
         live.To = edited.To;
         live.Cc = edited.Cc;
         live.Bcc = edited.Bcc;
+        live.AskOnChange = edited.AskOnChange;
+        if (edited.AccountId != live.AccountId) { live.AccountId = edited.AccountId; live.SenderAddress = edited.SenderAddress; }
         live.Pinned = true;
         E.SaveRecipientGroups();
     }
@@ -74,12 +109,17 @@ public static class GroupActions
         if (RecipientGroups.Delete(Settings, group.Id)) E.SaveRecipientGroups();
     }
 
-    /// <summary>The menu under New message ▾ (RG2, RG5 place 1): New message, pinned groups, recent ones, Manage groups….</summary>
-    public static void FillMenu(ContextMenu menu, Action newMessage, Action manage)
+    /// <summary>
+    /// The menu under New message ▾ (RG2, RG5 place 1; icons RG6): New message, pinned groups, recent ones,
+    /// New group… (RG7) and Manage groups….
+    /// </summary>
+    public static void FillMenu(ContextMenu menu, Action newMessage, Action manage, Action? newGroup = null)
     {
         menu.Items.Clear();
         menu.Items.Add(ReaderActions.IconItem("New message", "compose", newMessage, "Ctrl+N"));
         var s = Settings;
+        var icons = s.IconsEverywhere;
+        MenuItem Line(string header, string icon, Action run, string? hint = null) => icons ? ReaderActions.IconItem(header, icon, run, hint) : ReaderMenus.Item(header, run, hint);
         var now = DateTimeOffset.Now;
         var pinned = RecipientGroups.Pinned(s);
         var recent = RecipientGroups.Recent(s);
@@ -91,7 +131,7 @@ public static class GroupActions
             foreach (var g in groups)
             {
                 var group = g;
-                var item = ReaderMenus.Item(RecipientGroups.DisplayName(group), () => NewEmail(group), showAgo ? RecipientGroups.Ago(group.LastUsed, now) : RecipientGroups.CountText(group));
+                var item = Line(RecipientGroups.DisplayName(group), LineIcon(group) ?? RecipientGroups.GroupIcon, () => NewEmail(group), showAgo ? RecipientGroups.Ago(group.LastUsed, now) : RecipientGroups.CountText(group));
                 item.ToolTip = Tip(group);
                 menu.Items.Add(item);
             }
@@ -101,10 +141,11 @@ public static class GroupActions
         if (pinned.Count + recent.Count == 0)
         {
             menu.Items.Add(new Separator());
-            menu.Items.Add(new MenuItem { Header = "No groups yet — send an email to two or more people", IsEnabled = false });
+            menu.Items.Add(new MenuItem { Header = "No groups yet — send an email to two or more people, or make one here", IsEnabled = false });
         }
         menu.Items.Add(new Separator());
-        menu.Items.Add(ReaderMenus.Item(RecipientGroups.ManageWords, manage));
+        if (newGroup != null) menu.Items.Add(Line(RecipientGroups.NewGroupWords, RecipientGroups.NewGroupIcon, newGroup));
+        menu.Items.Add(Line(RecipientGroups.ManageWords, RecipientGroups.GroupIcon, manage));
     }
 
     /// <summary>Every person of the group, field by field (tooltips and the Contacts page).</summary>

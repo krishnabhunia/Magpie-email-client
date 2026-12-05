@@ -94,6 +94,12 @@
         </Grid>
         <Panel Grid.Row="2">
           <ListBox Name="ThreadList" ItemsSource="{Binding Threads}" SelectedItem="{Binding Selected}" Background="Transparent">
+            <!-- Designs SE1–SE2: right-click an email → Save Email As… -->
+            <ListBox.ContextMenu>
+              <ContextMenu Name="ThreadMenu">
+                <MenuItem Name="SaveEmailItem" Header="Save Email As…" InputGesture="Cmd+S" />
+              </ContextMenu>
+            </ListBox.ContextMenu>
             <ListBox.Styles>
               <Style Selector="ListBoxItem">
                 <Setter Property="Padding" Value="12,8" />
@@ -140,7 +146,7 @@
                     <Button Classes="link" Content="Send now" IsVisible="{Binding CanUndo}"
                             Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SendNowCommand}" CommandParameter="{Binding}" />
                     <!-- Design RG1: a new email to the same people, subject and text empty -->
-                    <Button Classes="link" Content="Email them again" IsVisible="{Binding HasAgain}"
+                    <Button Classes="link" Content="{Binding AgainText}" IsVisible="{Binding HasAgain}"
                             ToolTip.Tip="New email to the same To, Cc and Bcc, with subject and text empty"
                             Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).ToastAgainCommand}" CommandParameter="{Binding}" />
                     <Button Classes="link" Content="✕" IsVisible="{Binding !CanUndo}"

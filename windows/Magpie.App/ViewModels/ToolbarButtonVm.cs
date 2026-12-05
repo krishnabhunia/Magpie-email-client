@@ -13,8 +13,10 @@ public sealed class ToolbarButtonVm
     public string ToolTip { get; init; } = "";
     public bool ShowIcon { get; init; } = true;
     public bool ShowText { get; init; } = true;
-    /// <summary>Delete has a ▾ for auto-delete (design AD1).</summary>
-    public bool HasDropdown => Id == "delete";
+    /// <summary>Delete has a ▾ for auto-delete (design AD1); Save has one for Save as… and the favourite places (design SE1 C).</summary>
+    public bool HasDropdown => Id == "delete" || (Id == "save" && EmailSaveActions.HasMenu);
+    public string DropdownTip => Id == "save" ? "Save as…, or save to one of your places" : "Delete now, or auto-delete future emails from this sender";
+    public string DropdownName => Id == "save" ? "Save options" : "Delete options";
 
     private static readonly Dictionary<string, (string Name, string Icon, string Key, string Tip)> Defs = new()
     {
@@ -31,6 +33,7 @@ public sealed class ToolbarButtonVm
         ["replyall"] = ("Reply all", "replyall", "A", "Reply to everyone"),
         ["forward"] = ("Forward", "forward", "F", "Forward"),
         ["samepeople"] = (Magpie.Core.Mail.RecipientGroups.SamePeopleButton, "samepeople", "", Magpie.Core.Mail.RecipientGroups.SamePeopleTip + " (Ctrl+Shift+N)"),
+        ["save"] = (Magpie.Core.Mail.EmailSaver.SaveWords, "save", "Ctrl+S", Magpie.Core.Mail.EmailSaver.ButtonTip),
         // Row hover actions only (design H3)
         ["read"] = ("Read / unread", "unread", "", "Mark as read or unread"),
         ["spam"] = ("Spam", "spam", "", "Move to Spam"),
